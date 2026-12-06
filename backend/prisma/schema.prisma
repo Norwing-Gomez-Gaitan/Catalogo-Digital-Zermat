@@ -1,0 +1,125 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Rol {
+  ADMIN
+  SUPERADMIN
+}
+
+enum Disponibilidad {
+  DISPONIBLE
+  AGOTADO
+  SOBRE_PEDIDO
+}
+
+model Admin {
+  id           String   @id @default(uuid())
+  nombre       String
+  correo       String   @unique
+  passwordHash String
+  rol          Rol      @default(ADMIN)
+  activo       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admins")
+}
+
+model Categoria {
+  id          String     @id @default(uuid())
+  nombre      String
+  slug        String     @unique
+  descripcion String?
+  imagen      String?
+  orden       Int        @default(0)
+  activo      Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  productos   Producto[]
+
+  @@map("categorias")
+}
+
+model Producto {
+  id             String          @id @default(uuid())
+  categoriaId    String
+  nombre         String
+  slug           String          @unique
+  codigo         String          @unique
+  descripcion    String          @db.Text
+  precio         Decimal         @db.Decimal(10, 2)
+  precioOferta   Decimal?        @db.Decimal(10, 2)
+  destacado      Boolean         @default(false)
+  publicado      Boolean         @default(true)
+  disponibilidad Disponibilidad  @default(DISPONIBLE)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  categoria      Categoria       @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  imagenes       ProductoImagen[]
+  promociones    Promocion[]
+
+  @@index([categoriaId])
+  @@index([publicado, destacado])
+  @@map("productos")
+}
+
+model ProductoImagen {
+  id              String   @id @default(uuid())
+  productoId      String
+  url             String
+  orden           Int      @default(0)
+  imagenPrincipal Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  producto        Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+
+  @@index([productoId])
+  @@map("producto_imagenes")
+}
+
+model Promocion {
+  id           String    @id @default(uuid())
+  productoId   String?
+  titulo       String
+  descripcion  String?   @db.Text
+  descuento    Decimal?  @db.Decimal(5, 2)
+  imagenBanner String?
+  fechaInicio  DateTime?
+  fechaFin     DateTime?
+  activo       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  producto     Producto? @relation(fields: [productoId], references: [id], onDelete: SetNull)
+
+  @@index([activo])
+  @@map("promociones")
+}
+
+model Configuracion {
+  id               Int      @id @default(1)
+  nombreNegocio    String   @default("Promotora Zermat - Xiomara Gaitán")
+  logoUrl          String?
+  whatsapp         String   @default("+521234567890")
+  mensajeWhatsApp  String   @default("Hola, estoy interesado en el siguiente producto de Promotora Zermat:\n\nProducto: [Nombre del producto]\nCódigo: [Código del producto]\n\n¿Podrían brindarme más información sobre su precio y disponibilidad?")
+  bannerUrl        String?
+  bannerTitulo     String?  @default("Elegancia & Belleza que te inspiran")
+  bannerSubtitulo  String?  @default("Descubre nuestra exclusiva colección de fragancias, cuidado de la piel y cosméticos Zermat")
+  descripcion      String?  @default("Distribuidora oficial y asesoría personalizada en perfumería, cosméticos y cuidado personal.")
+  redesSociales    Json?
+  email            String?
+  telefono         String?
+  horarioAtencion  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("configuracion")
+}
