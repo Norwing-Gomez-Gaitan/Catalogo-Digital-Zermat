@@ -17,7 +17,7 @@ async function main() {
       whatsapp: "50588959347",
       mensajeWhatsApp:
         "Hola Xiomara, estoy interesado en el siguiente producto de Promotora Zermat:\n\nProducto: [Nombre del producto]\nCódigo: [Código del producto]\n\n¿Podrías brindarme más información sobre su precio y disponibilidad?",
-      bannerUrl: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1920&q=80",
+      bannerUrl: "/images/banner-hero.jpg",
       bannerTitulo: "Elegancia, Belleza & Fragancias Únicas",
       bannerSubtitulo:
         "Descubre el catálogo digital exclusivo de Zermat. Asesoría personalizada y atención directa vía WhatsApp.",
@@ -37,25 +37,26 @@ async function main() {
 
   // 2. Administrador inicial (Superadmin)
   const adminEmail = "admin@zermat.com";
-  const existingAdmin = await prisma.admin.findUnique({ where: { correo: adminEmail } });
+  const salt = await bcrypt.genSalt(10);
+  const passwordHash = await bcrypt.hash("Gabrielito1212", salt);
 
-  if (!existingAdmin) {
-    const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash("Gabrielito1212", salt);
-
-    await prisma.admin.create({
-      data: {
-        nombre: "Xiomara Gaitan",
-        correo: adminEmail,
-        passwordHash,
-        rol: "SUPERADMIN",
-        activo: true,
-      },
-    });
-    console.log("✅ Administrador creado: admin@zermat.com / Gabrielito1212");
-  } else {
-    console.log("ℹ️ Administrador ya existe:", adminEmail);
-  }
+  await prisma.admin.upsert({
+    where: { correo: adminEmail },
+    update: {
+      nombre: "Xiomara Gaitan",
+      passwordHash,
+      rol: "SUPERADMIN",
+      activo: true,
+    },
+    create: {
+      nombre: "Xiomara Gaitan",
+      correo: adminEmail,
+      passwordHash,
+      rol: "SUPERADMIN",
+      activo: true,
+    },
+  });
+  console.log("✅ Administrador configurado: Xiomara Gaitan (admin@zermat.com) / Gabrielito1212");
 
   // 3. Categorías iniciales
   const categoriasData = [

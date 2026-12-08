@@ -8,7 +8,14 @@ import { AdminPayload } from "../types/index.js";
 export class AuthService {
   static async login(identificador: string, passwordPlain: string) {
     const cleanInput = identificador.trim();
-    const admin = await prisma.admin.findFirst({
+    const normalizeText = (value: string) =>
+      value
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toLowerCase();
+
+    let admin = await prisma.admin.findFirst({
       where: {
         OR: [
           { correo: cleanInput.toLowerCase() },
@@ -16,6 +23,18 @@ export class AuthService {
         ],
       },
     });
+
+    // Respaldo tolerante a tildes/acentos en el nombre (ej. "Xiomara Gaitan" == "Xiomara Gaitán")
+    if (!admin) {
+      const targetNormalized = normalizeText(cleanInput);
+      const admins = await prisma.admin.findMany();
+      admin =
+        admins.find(
+          (a) =>
+            normalizeText(a.correo) === targetNormalized ||
+            normalizeText(a.nombre) === targetNormalized
+        ) || null;
+    }
 
     if (!admin) {
       throw new AppError("Credenciales inválidas", 401);

@@ -5,6 +5,7 @@ import { Header } from "@/components/public/Header";
 import { Footer } from "@/components/public/Footer";
 import { ProductCard } from "@/components/public/ProductCard";
 import { WhatsAppFloatingButton } from "@/components/public/WhatsAppFloatingButton";
+import { HeroBannerImage } from "@/components/public/HeroBannerImage";
 import {
   MessageCircle,
   Sparkles,
@@ -123,16 +124,10 @@ export default async function HomePage() {
 
               {/* Visual Showcase Card */}
               <div className="lg:col-span-5 relative flex justify-center">
-                <div className="relative w-full max-w-md aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-                  <Image
-                    src={
-                      config?.bannerUrl ||
-                      "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=80"
-                    }
+                <div className="relative w-full max-w-md aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-gradient-to-br from-rose-100 via-pink-50 to-stone-100">
+                  <HeroBannerImage
+                    src={config?.bannerUrl}
                     alt="Colección Zermat"
-                    fill
-                    className="object-cover"
-                    priority
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex flex-col justify-end p-6 text-white">
                     <p className="text-xs font-semibold uppercase tracking-wider text-pink-300">
