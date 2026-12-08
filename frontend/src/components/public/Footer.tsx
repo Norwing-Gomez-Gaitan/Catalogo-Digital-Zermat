@@ -2,14 +2,14 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MessageCircle, Phone, Mail, Clock, ShieldCheck, Heart } from "lucide-react";
-import { buildWhatsAppGeneralUrl } from "@/lib/whatsapp";
+import { buildWhatsAppGeneralUrl, DEFAULT_WHATSAPP, formatDisplayPhone } from "@/lib/whatsapp";
 
 interface FooterProps {
   config?: any;
 }
 
 export const Footer: React.FC<FooterProps> = ({ config }) => {
-  const whatsappNumber = config?.whatsapp || "5215512345678";
+  const whatsappNumber = config?.whatsapp || DEFAULT_WHATSAPP;
   const businessName = config?.nombreNegocio || "Promotora de Zermat — Xiomara Gaitán";
 
   return (
@@ -97,13 +97,13 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
                   rel="noopener noreferrer"
                   className="hover:text-emerald-400 transition-colors"
                 >
-                  WhatsApp: +{whatsappNumber}
+                  WhatsApp: {formatDisplayPhone(whatsappNumber)}
                 </a>
               </li>
               {config?.telefono && (
                 <li className="flex items-center gap-2.5">
                   <Phone className="w-4 h-4 text-pink-400 shrink-0" />
-                  <span>{config.telefono}</span>
+                  <span>{formatDisplayPhone(config.telefono)}</span>
                 </li>
               )}
               {config?.email && (

@@ -5,6 +5,8 @@ import { Footer } from "@/components/public/Footer";
 import { ProductCard } from "@/components/public/ProductCard";
 import { WhatsAppFloatingButton } from "@/components/public/WhatsAppFloatingButton";
 import { Search, Filter, SlidersHorizontal, ArrowLeft, ArrowRight, X } from "lucide-react";
+import { API_BASE } from "@/lib/api";
+import { DEFAULT_WHATSAPP } from "@/lib/whatsapp";
 
 interface CatalogoPageProps {
   searchParams: Promise<{
@@ -23,7 +25,6 @@ async function getCatalogData(params: {
   destacado?: string;
   pagina?: string;
 }) {
-  const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
   const page = params.pagina ? parseInt(params.pagina) : 1;
 
   const queryParams = new URLSearchParams();
@@ -65,7 +66,7 @@ export default async function CatalogoPage({ searchParams }: CatalogoPageProps) 
   const resolvedParams = await searchParams;
   const { config, categorias, productos, pagination } = await getCatalogData(resolvedParams);
 
-  const whatsappNumber = config?.whatsapp || "5215512345678";
+  const whatsappNumber = config?.whatsapp || DEFAULT_WHATSAPP;
   const currentCategory = categorias.find((c: any) => c.slug === resolvedParams.categoria);
 
   return (

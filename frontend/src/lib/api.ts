@@ -1,4 +1,6 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+export const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || "https://catalogo-digital-zermat.onrender.com/api"
+).replace(/\/+$/, "");
 
 export interface ApiResponse<T = any> {
   success: boolean;

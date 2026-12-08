@@ -15,11 +15,10 @@ import {
   Search,
   Tag,
 } from "lucide-react";
-import { buildWhatsAppGeneralUrl } from "@/lib/whatsapp";
+import { buildWhatsAppGeneralUrl, DEFAULT_WHATSAPP } from "@/lib/whatsapp";
+import { API_BASE } from "@/lib/api";
 
 async function getHomePageData() {
-  const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-
   try {
     const [configRes, catRes, featuredRes, recentRes, promoRes] = await Promise.all([
       fetch(`${API_BASE}/public/configuracion`, { cache: "no-store" }).catch(() => null),
@@ -51,7 +50,7 @@ async function getHomePageData() {
 export default async function HomePage() {
   const { config, categorias, destacados, recientes, promociones } = await getHomePageData();
 
-  const whatsappNumber = config?.whatsapp || "5215512345678";
+  const whatsappNumber = config?.whatsapp || DEFAULT_WHATSAPP;
   const businessName = config?.nombreNegocio || "Promotora de Zermat — Xiomara Gaitán";
 
   return (

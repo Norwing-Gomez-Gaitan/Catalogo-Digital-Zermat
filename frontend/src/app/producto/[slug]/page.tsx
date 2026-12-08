@@ -4,6 +4,7 @@ import { Header } from "@/components/public/Header";
 import { Footer } from "@/components/public/Footer";
 import { ProductDetailClient } from "@/components/public/ProductDetailClient";
 import { WhatsAppFloatingButton } from "@/components/public/WhatsAppFloatingButton";
+import { API_BASE } from "@/lib/api";
 
 interface ProductPageProps {
   params: Promise<{
@@ -12,8 +13,6 @@ interface ProductPageProps {
 }
 
 async function getProductData(slug: string) {
-  const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-
   try {
     const [configRes, catRes, prodRes] = await Promise.all([
       fetch(`${API_BASE}/public/configuracion`, { cache: "no-store" }).catch(() => null),

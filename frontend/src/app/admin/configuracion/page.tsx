@@ -160,12 +160,12 @@ export default function AdminConfiguracionPage() {
                     required
                     value={config.whatsapp || ""}
                     onChange={(e) => setConfig({ ...config, whatsapp: e.target.value })}
-                    placeholder="5215512345678"
+                    placeholder="50588959347"
                     className="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-mono focus:outline-none focus:border-pink-600"
                   />
                 </div>
                 <p className="text-[11px] text-stone-400 mt-1">
-                  Ejemplo México: 5215512345678 (código de país 52 + 1 + 10 dígitos). Sin espacios ni signos +.
+                  Ejemplo Nicaragua: 50588959347 (código de país 505 + 8 dígitos) o 88959347. Sin espacios ni signos +.
                 </p>
               </div>
 

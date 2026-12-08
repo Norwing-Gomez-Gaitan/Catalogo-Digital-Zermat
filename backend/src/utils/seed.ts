@@ -29,7 +29,7 @@ async function main() {
         tiktok: "https://tiktok.com/@promotorazermat",
       },
       email: "contacto@promotorazermat.com",
-      telefono: "8895 9347",
+      telefono: "8895-9347",
       horarioAtencion: "Lunes a Sábado de 9:00 AM a 8:00 PM",
     },
   });

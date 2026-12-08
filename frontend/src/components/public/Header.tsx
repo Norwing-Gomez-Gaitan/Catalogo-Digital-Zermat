@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MessageCircle, Menu, X, Search, Sparkles, ShieldCheck } from "lucide-react";
-import { buildWhatsAppGeneralUrl } from "@/lib/whatsapp";
+import { buildWhatsAppGeneralUrl, DEFAULT_WHATSAPP } from "@/lib/whatsapp";
 
 interface HeaderProps {
   config?: {
@@ -17,7 +17,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ config, categories = [] }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const whatsappNumber = config?.whatsapp || "5215512345678";
+  const whatsappNumber = config?.whatsapp || DEFAULT_WHATSAPP;
   const businessName = config?.nombreNegocio || "Promotora Zermat";
 
   return (

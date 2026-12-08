@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MessageCircle, Sparkles, Tag, ShieldCheck, HeartHandshake, Truck, ArrowLeft } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
-import { buildWhatsAppProductUrl } from "@/lib/whatsapp";
+import { buildWhatsAppProductUrl, DEFAULT_WHATSAPP } from "@/lib/whatsapp";
 import { ProductCard } from "./ProductCard";
 
 interface ProductDetailClientProps {
@@ -29,7 +29,7 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
   const isOferta = !!producto.precioOferta && Number(producto.precioOferta) < Number(producto.precio);
   const currentPrice = isOferta ? producto.precioOferta : producto.precio;
 
-  const whatsappNumber = config?.whatsapp || "5215512345678";
+  const whatsappNumber = config?.whatsapp || DEFAULT_WHATSAPP;
   const whatsappUrl = buildWhatsAppProductUrl(
     whatsappNumber,
     {

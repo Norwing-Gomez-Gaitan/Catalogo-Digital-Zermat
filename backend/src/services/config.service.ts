@@ -1,5 +1,8 @@
 import { prisma } from "../config/prisma.js";
 
+const LEGACY_WHATSAPP_VALUES = new Set(["5215512345678", "+521234567890", "521234567890"]);
+const LEGACY_PHONE_VALUES = new Set(["+52 55 1234 5678", "5215512345678"]);
+
 export class ConfigService {
   static async getConfig() {
     let config = await prisma.configuracion.findUnique({
@@ -27,8 +30,19 @@ export class ConfigService {
             tiktok: "https://tiktok.com",
           },
           email: "contacto@promotorazermat.com",
-          telefono: "8895 9347",
+          telefono: "8895-9347",
           horarioAtencion: "Lunes a Sábado de 9:00 AM a 8:00 PM",
+        },
+      });
+    } else if (
+      LEGACY_WHATSAPP_VALUES.has(config.whatsapp) ||
+      (config.telefono && LEGACY_PHONE_VALUES.has(config.telefono))
+    ) {
+      config = await prisma.configuracion.update({
+        where: { id: 1 },
+        data: {
+          ...(LEGACY_WHATSAPP_VALUES.has(config.whatsapp) && { whatsapp: "50588959347" }),
+          ...(config.telefono && LEGACY_PHONE_VALUES.has(config.telefono) && { telefono: "8895-9347" }),
         },
       });
     }
@@ -39,12 +53,18 @@ export class ConfigService {
   static async updateConfig(data: any) {
     await this.getConfig(); // Asegurar que exista id 1
 
+    let normalizedWhatsapp: string | undefined;
+    if (data.whatsapp) {
+      const digits = String(data.whatsapp).replace(/\D/g, "");
+      normalizedWhatsapp = digits.length === 8 ? `505${digits}` : digits;
+    }
+
     return prisma.configuracion.update({
       where: { id: 1 },
       data: {
         ...(data.nombreNegocio && { nombreNegocio: data.nombreNegocio.trim() }),
         ...(data.logoUrl !== undefined && { logoUrl: data.logoUrl }),
-        ...(data.whatsapp && { whatsapp: data.whatsapp.replace(/\D/g, "") }),
+        ...(normalizedWhatsapp && { whatsapp: normalizedWhatsapp }),
         ...(data.mensajeWhatsApp && { mensajeWhatsApp: data.mensajeWhatsApp }),
         ...(data.bannerUrl !== undefined && { bannerUrl: data.bannerUrl }),
         ...(data.bannerTitulo !== undefined && { bannerTitulo: data.bannerTitulo }),

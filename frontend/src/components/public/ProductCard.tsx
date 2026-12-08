@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { MessageCircle, Sparkles, Tag, Eye } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
-import { buildWhatsAppProductUrl } from "@/lib/whatsapp";
+import { buildWhatsAppProductUrl, DEFAULT_WHATSAPP } from "@/lib/whatsapp";
 
 interface ProductCardProps {
   producto: {
@@ -31,7 +31,7 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   producto,
-  whatsappNumber = "5215512345678",
+  whatsappNumber = DEFAULT_WHATSAPP,
   customTemplate,
 }) => {
   const principalImg =

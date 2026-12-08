@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
         hostname: "*.supabase.co",
       },
       {
+        protocol: "https",
+        hostname: "catalogo-digital-zermat.onrender.com",
+      },
+      {
         protocol: "http",
         hostname: "localhost",
       },

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { MessageCircle, X } from "lucide-react";
-import { buildWhatsAppGeneralUrl } from "@/lib/whatsapp";
+import { buildWhatsAppGeneralUrl, DEFAULT_WHATSAPP } from "@/lib/whatsapp";
 
 interface WhatsAppFloatingButtonProps {
   whatsappNumber?: string;
@@ -10,7 +10,7 @@ interface WhatsAppFloatingButtonProps {
 }
 
 export const WhatsAppFloatingButton: React.FC<WhatsAppFloatingButtonProps> = ({
-  whatsappNumber = "5215512345678",
+  whatsappNumber = DEFAULT_WHATSAPP,
   businessName = "Promotora Zermat - Xiomara Gaitán",
 }) => {
   const [tooltipVisible, setTooltipVisible] = useState(true);

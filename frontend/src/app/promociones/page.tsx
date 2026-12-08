@@ -6,11 +6,10 @@ import { Footer } from "@/components/public/Footer";
 import { ProductCard } from "@/components/public/ProductCard";
 import { WhatsAppFloatingButton } from "@/components/public/WhatsAppFloatingButton";
 import { Tag, Sparkles, MessageCircle, ArrowRight } from "lucide-react";
-import { buildWhatsAppGeneralUrl } from "@/lib/whatsapp";
+import { buildWhatsAppGeneralUrl, DEFAULT_WHATSAPP } from "@/lib/whatsapp";
+import { API_BASE } from "@/lib/api";
 
 async function getPromotionsData() {
-  const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-
   try {
     const [configRes, catRes, promoRes, offerProductsRes] = await Promise.all([
       fetch(`${API_BASE}/public/configuracion`, { cache: "no-store" }).catch(() => null),
@@ -38,7 +37,7 @@ async function getPromotionsData() {
 export default async function PromocionesPage() {
   const { config, categorias, promociones, ofertas } = await getPromotionsData();
 
-  const whatsappNumber = config?.whatsapp || "5215512345678";
+  const whatsappNumber = config?.whatsapp || DEFAULT_WHATSAPP;
   const businessName = config?.nombreNegocio || "Promotora de Zermat — Xiomara Gaitán";
 
   return (

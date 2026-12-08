@@ -166,14 +166,16 @@ Sigue las instrucciones interactivas para definir nombre, correo, contraseña y 
 3. Copia las URLs de conexión de PostgreSQL a tu backend.
 
 ### 2. Backend (Render)
-1. Crea un nuevo **Web Service** en Render conectado al repositorio.
+1. Crea un nuevo **Web Service** en Render conectado al repositorio (`https://catalogo-digital-zermat.onrender.com`).
 2. Root Directory: `backend`
 3. Build Command: `npm install && npm run build`
 4. Start Command: `npm start`
-5. Configura las Variables de Entorno especificadas en `.env.example`.
+5. Configura las Variables de Entorno especificadas en `.env.example` (`FRONTEND_URL=https://catalogodigitalzermat.vercel.app`).
 
 ### 3. Frontend (Vercel)
-1. Importa el repositorio en [Vercel](https://vercel.com).
+1. Importa el repositorio en [Vercel](https://vercel.com) (`https://catalogodigitalzermat.vercel.app`).
 2. Root Directory: `frontend`
-3. Variable de entorno: `NEXT_PUBLIC_API_URL` apuntando a la URL del backend en Render (ej: `https://zermat-api.onrender.com/api`).
+3. Variables de entorno:
+   - `NEXT_PUBLIC_API_URL=https://catalogo-digital-zermat.onrender.com/api`
+   - `NEXT_PUBLIC_SITE_URL=https://catalogodigitalzermat.vercel.app`
 4. Haz clic en **Deploy**.
