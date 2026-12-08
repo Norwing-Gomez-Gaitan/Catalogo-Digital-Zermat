@@ -12,7 +12,7 @@ export class ConfigService {
           id: 1,
           nombreNegocio: "Promotora de Zermat - Xiomara Gaitán",
           logoUrl: "/images/logo-zermat.png",
-          whatsapp: "5215512345678",
+          whatsapp: "50588959347",
           mensajeWhatsApp:
             "Hola Xiomara, estoy interesado en el siguiente producto de Promotora Zermat:\n\nProducto: [Nombre del producto]\nCódigo: [Código del producto]\n\n¿Podrías brindarme más información sobre su precio y disponibilidad?",
           bannerUrl: "/images/banner-hero.jpg",
@@ -27,7 +27,7 @@ export class ConfigService {
             tiktok: "https://tiktok.com",
           },
           email: "contacto@promotorazermat.com",
-          telefono: "+52 55 1234 5678",
+          telefono: "8895 9347",
           horarioAtencion: "Lunes a Sábado de 9:00 AM a 8:00 PM",
         },
       });

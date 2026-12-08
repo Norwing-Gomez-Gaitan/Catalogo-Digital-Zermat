@@ -14,7 +14,7 @@ async function main() {
       id: 1,
       nombreNegocio: "Promotora de Zermat — Xiomara Gaitán",
       logoUrl: "/images/logo-zermat.png",
-      whatsapp: "5215512345678",
+      whatsapp: "50588959347",
       mensajeWhatsApp:
         "Hola Xiomara, estoy interesado en el siguiente producto de Promotora Zermat:\n\nProducto: [Nombre del producto]\nCódigo: [Código del producto]\n\n¿Podrías brindarme más información sobre su precio y disponibilidad?",
       bannerUrl: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1920&q=80",
@@ -29,7 +29,7 @@ async function main() {
         tiktok: "https://tiktok.com/@promotorazermat",
       },
       email: "contacto@promotorazermat.com",
-      telefono: "+52 55 1234 5678",
+      telefono: "8895 9347",
       horarioAtencion: "Lunes a Sábado de 9:00 AM a 8:00 PM",
     },
   });

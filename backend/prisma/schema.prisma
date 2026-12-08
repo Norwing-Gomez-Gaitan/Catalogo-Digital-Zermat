@@ -108,7 +108,7 @@ model Configuracion {
   id               Int      @id @default(1)
   nombreNegocio    String   @default("Promotora Zermat - Xiomara Gaitán")
   logoUrl          String?
-  whatsapp         String   @default("+521234567890")
+  whatsapp         String   @default("50588959347")
   mensajeWhatsApp  String   @default("Hola, estoy interesado en el siguiente producto de Promotora Zermat:\n\nProducto: [Nombre del producto]\nCódigo: [Código del producto]\n\n¿Podrían brindarme más información sobre su precio y disponibilidad?")
   bannerUrl        String?
   bannerTitulo     String?  @default("Elegancia & Belleza que te inspiran")
