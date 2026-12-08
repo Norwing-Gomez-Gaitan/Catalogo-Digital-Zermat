@@ -10,6 +10,9 @@ import { errorHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
 
+// Confiar en proxy inverso (necesario en Render para express-rate-limit)
+app.set("trust proxy", 1);
+
 // Seguridad con Helmet
 app.use(
   helmet({
@@ -18,11 +21,18 @@ app.use(
 );
 
 // CORS
-const allowedOrigins = [
-  env.FRONTEND_URL,
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
-];
+const configuredFrontendUrls = env.FRONTEND_URL.split(",")
+  .map((url) => url.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set([
+    ...configuredFrontendUrls,
+    "https://catalogodigitalzermat.vercel.app",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+  ])
+);
 
 app.use(
   cors({
