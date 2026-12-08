@@ -16,6 +16,10 @@ interface ProductCardProps {
     descripcion: string;
     precio: number | string;
     precioOferta?: number | string | null;
+    descuentoSegundaUnidad?: boolean;
+    segundoProductoDescuento?: number | string | null;
+    segundoProductoPrecio?: number | string | null;
+    segundoProductoMensaje?: string | null;
     destacado?: boolean;
     disponibilidad: "DISPONIBLE" | "AGOTADO" | "SOBRE_PEDIDO";
     categoria?: {
@@ -42,6 +46,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const isOferta = !!producto.precioOferta && Number(producto.precioOferta) < Number(producto.precio);
   const currentPrice = isOferta ? producto.precioOferta : producto.precio;
 
+  const hasSecondUnit = Boolean(
+    producto.descuentoSegundaUnidad &&
+      (producto.segundoProductoDescuento !== null && producto.segundoProductoDescuento !== undefined ||
+        producto.segundoProductoPrecio !== null && producto.segundoProductoPrecio !== undefined)
+  );
+
+  const originalPriceNum = Number(producto.precio) || 0;
+  const secondUnitPrice =
+    producto.segundoProductoPrecio !== null && producto.segundoProductoPrecio !== undefined
+      ? Number(producto.segundoProductoPrecio)
+      : originalPriceNum * (1 - (Number(producto.segundoProductoDescuento) || 0) / 100);
+
+  const secondUnitPct =
+    producto.segundoProductoDescuento !== null && producto.segundoProductoDescuento !== undefined
+      ? Math.round(Number(producto.segundoProductoDescuento))
+      : originalPriceNum > 0
+      ? Math.round((1 - secondUnitPrice / originalPriceNum) * 100)
+      : 0;
+
   const whatsappUrl = buildWhatsAppProductUrl(
     whatsappNumber,
     {
@@ -56,13 +79,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <div className="group bg-white rounded-2xl overflow-hidden border border-rose-100/70 shadow-sm hover:shadow-xl hover:border-pink-300 transition-all duration-300 flex flex-col justify-between">
       <div>
         {/* Image Container with Badges */}
-        <div className="relative w-full aspect-square bg-gradient-to-b from-stone-50 to-rose-50/30 overflow-hidden">
-          <Link href={`/producto/${producto.slug}`} className="block w-full h-full">
+        <div className="relative w-full aspect-square bg-white overflow-hidden p-4 border-b border-rose-50">
+          <Link href={`/producto/${producto.slug}`} className="relative block w-full h-full">
             <Image
               src={principalImg}
               alt={producto.nombre}
               fill
-              className="object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+              className="object-contain object-center group-hover:scale-105 transition-transform duration-500 ease-out"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
           </Link>
@@ -153,6 +176,36 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </span>
             )}
           </div>
+
+          {/* Etiqueta Descuento en Segunda Unidad */}
+          {hasSecondUnit && (
+            <div className="mt-3 rounded-xl overflow-hidden border border-purple-200 shadow-sm text-center">
+              <div className="bg-stone-950 text-[#b6a6e6] text-[10px] font-extrabold tracking-widest uppercase pt-1.5 pb-1 px-2">
+                SEGUNDA UNIDAD
+              </div>
+              <div className="bg-[#6d4aa1] text-white py-1.5 px-2 flex items-center justify-center gap-1 leading-none">
+                <span className="text-2xl sm:text-3xl font-black tracking-tight">
+                  {secondUnitPct}%
+                </span>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider self-end pb-1">
+                  DESC.
+                </span>
+              </div>
+              <div className="bg-white px-2.5 py-2 space-y-0.5">
+                {producto.segundoProductoMensaje && (
+                  <p className="text-[10px] font-semibold text-stone-800 uppercase leading-tight">
+                    {producto.segundoProductoMensaje}
+                  </p>
+                )}
+                <p className="text-[11px] font-bold text-stone-700">
+                  DE {formatPrice(producto.precio)}
+                </p>
+                <p className="text-base font-black text-[#6d4aa1] leading-tight">
+                  a {formatPrice(secondUnitPrice)}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

@@ -54,9 +54,13 @@ model Producto {
   slug           String          @unique
   codigo         String          @unique
   descripcion    String          @db.Text
-  precio         Decimal         @db.Decimal(10, 2)
-  precioOferta   Decimal?        @db.Decimal(10, 2)
-  destacado      Boolean         @default(false)
+  precio                  Decimal         @db.Decimal(10, 2)
+  precioOferta            Decimal?        @db.Decimal(10, 2)
+  descuentoSegundaUnidad  Boolean         @default(false)
+  segundoProductoDescuento Decimal?       @db.Decimal(5, 2)
+  segundoProductoPrecio   Decimal?        @db.Decimal(10, 2)
+  segundoProductoMensaje  String?         @db.Text
+  destacado               Boolean         @default(false)
   publicado      Boolean         @default(true)
   disponibilidad Disponibilidad  @default(DISPONIBLE)
   createdAt      DateTime        @default(now())

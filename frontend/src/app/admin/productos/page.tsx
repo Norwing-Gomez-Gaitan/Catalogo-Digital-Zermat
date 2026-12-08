@@ -44,6 +44,10 @@ export default function AdminProductosPage() {
     disponibilidad: "DISPONIBLE",
     destacado: false,
     publicado: true,
+    descuentoSegundaUnidad: false,
+    segundoProductoDescuento: "",
+    segundoProductoPrecio: "",
+    segundoProductoMensaje: "",
     imagenes: [] as { url: string; imagenPrincipal: boolean; orden: number }[],
   });
 
@@ -102,6 +106,10 @@ export default function AdminProductosPage() {
       disponibilidad: "DISPONIBLE",
       destacado: false,
       publicado: true,
+      descuentoSegundaUnidad: false,
+      segundoProductoDescuento: "",
+      segundoProductoPrecio: "",
+      segundoProductoMensaje: "",
       imagenes: [],
     });
     setModalOpen(true);
@@ -119,6 +127,10 @@ export default function AdminProductosPage() {
       disponibilidad: prod.disponibilidad,
       destacado: prod.destacado,
       publicado: prod.publicado,
+      descuentoSegundaUnidad: Boolean(prod.descuentoSegundaUnidad),
+      segundoProductoDescuento: prod.segundoProductoDescuento ? String(prod.segundoProductoDescuento) : "",
+      segundoProductoPrecio: prod.segundoProductoPrecio ? String(prod.segundoProductoPrecio) : "",
+      segundoProductoMensaje: prod.segundoProductoMensaje || "",
       imagenes: prod.imagenes?.map((img: any) => ({
         url: img.url,
         imagenPrincipal: img.imagenPrincipal,
@@ -198,6 +210,19 @@ export default function AdminProductosPage() {
       disponibilidad: formData.disponibilidad,
       destacado: formData.destacado,
       publicado: formData.publicado,
+      descuentoSegundaUnidad: formData.descuentoSegundaUnidad,
+      segundoProductoDescuento:
+        formData.descuentoSegundaUnidad && formData.segundoProductoDescuento
+          ? parseFloat(formData.segundoProductoDescuento)
+          : null,
+      segundoProductoPrecio:
+        formData.descuentoSegundaUnidad && formData.segundoProductoPrecio
+          ? parseFloat(formData.segundoProductoPrecio)
+          : null,
+      segundoProductoMensaje:
+        formData.descuentoSegundaUnidad && formData.segundoProductoMensaje.trim()
+          ? formData.segundoProductoMensaje.trim()
+          : null,
       imagenes: formData.imagenes,
     };
 
@@ -560,8 +585,8 @@ export default function AdminProductosPage() {
                     </select>
                   </div>
 
-                  {/* Flags: Publicado y Destacado */}
-                  <div className="flex items-center gap-6 pt-5">
+                  {/* Flags: Publicado, Destacado y Descuento en segundo producto */}
+                  <div className="sm:col-span-2 flex flex-wrap items-center gap-6 pt-2">
                     <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-stone-700">
                       <input
                         type="checkbox"
@@ -580,7 +605,106 @@ export default function AdminProductosPage() {
                       />
                       <span>Marcar como Destacado</span>
                     </label>
+                    <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-purple-800">
+                      <input
+                        type="checkbox"
+                        checked={formData.descuentoSegundaUnidad}
+                        onChange={(e) =>
+                          setFormData({ ...formData, descuentoSegundaUnidad: e.target.checked })
+                        }
+                        className="rounded text-purple-700 focus:ring-purple-600"
+                      />
+                      <span>Descuento en segundo producto</span>
+                    </label>
                   </div>
+
+                  {/* Apartado Descuento en Segundo Producto */}
+                  {formData.descuentoSegundaUnidad && (
+                    <div className="sm:col-span-2 bg-purple-50/80 border border-purple-200 rounded-2xl p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold uppercase tracking-wider text-purple-900">
+                          Promoción Segunda Unidad
+                        </span>
+                        <span className="text-[11px] text-purple-700">
+                          Ingresa % o establece el precio manualmente
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-purple-900 mb-1">
+                            Descuento (%)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="100"
+                            value={formData.segundoProductoDescuento}
+                            onChange={(e) => {
+                              const pctStr = e.target.value;
+                              const pct = parseFloat(pctStr);
+                              const base = parseFloat(formData.precio);
+                              let nextPrice = formData.segundoProductoPrecio;
+                              if (!isNaN(pct) && !isNaN(base) && base > 0) {
+                                nextPrice = (base * (1 - pct / 100)).toFixed(2);
+                              }
+                              setFormData({
+                                ...formData,
+                                segundoProductoDescuento: pctStr,
+                                segundoProductoPrecio: nextPrice,
+                              });
+                            }}
+                            placeholder="Ej: 40"
+                            className="w-full px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-purple-900 mb-1">
+                            Precio Segundo Producto (C$)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            value={formData.segundoProductoPrecio}
+                            onChange={(e) => {
+                              const priceStr = e.target.value;
+                              const manualPrice = parseFloat(priceStr);
+                              const base = parseFloat(formData.precio);
+                              let nextPct = formData.segundoProductoDescuento;
+                              if (!isNaN(manualPrice) && !isNaN(base) && base > 0 && manualPrice <= base) {
+                                nextPct = String(Math.round((1 - manualPrice / base) * 100));
+                              }
+                              setFormData({
+                                ...formData,
+                                segundoProductoPrecio: priceStr,
+                                segundoProductoDescuento: nextPct,
+                              });
+                            }}
+                            placeholder="Ej: 390.00"
+                            className="w-full px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-purple-900 mb-1">
+                          Mensaje de la Etiqueta
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={formData.segundoProductoMensaje}
+                          onChange={(e) =>
+                            setFormData({ ...formData, segundoProductoMensaje: e.target.value })
+                          }
+                          placeholder="Ej: COMPRA 1 TINTA LABIAL DE LARGA DURACIÓN + BÁLSAMO HIDRATANTE Y LLEVA LA SEGUNDA"
+                          className="w-full px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   {/* Descripción */}
                   <div className="sm:col-span-2">

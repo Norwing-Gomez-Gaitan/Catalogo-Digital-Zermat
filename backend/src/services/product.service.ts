@@ -243,6 +243,10 @@ export class ProductService {
     descripcion: string;
     precio: number;
     precioOferta?: number | null;
+    descuentoSegundaUnidad?: boolean;
+    segundoProductoDescuento?: number | null;
+    segundoProductoPrecio?: number | null;
+    segundoProductoMensaje?: string | null;
     destacado?: boolean;
     publicado?: boolean;
     disponibilidad?: Disponibilidad;
@@ -276,6 +280,10 @@ export class ProductService {
         descripcion: data.descripcion.trim(),
         precio: data.precio,
         precioOferta: data.precioOferta || null,
+        descuentoSegundaUnidad: data.descuentoSegundaUnidad ?? false,
+        segundoProductoDescuento: data.descuentoSegundaUnidad ? (data.segundoProductoDescuento ?? null) : null,
+        segundoProductoPrecio: data.descuentoSegundaUnidad ? (data.segundoProductoPrecio ?? null) : null,
+        segundoProductoMensaje: data.descuentoSegundaUnidad ? (data.segundoProductoMensaje?.trim() || null) : null,
         destacado: data.destacado ?? false,
         publicado: data.publicado ?? true,
         disponibilidad: data.disponibilidad || "DISPONIBLE",
@@ -306,6 +314,10 @@ export class ProductService {
       descripcion?: string;
       precio?: number;
       precioOferta?: number | null;
+      descuentoSegundaUnidad?: boolean;
+      segundoProductoDescuento?: number | null;
+      segundoProductoPrecio?: number | null;
+      segundoProductoMensaje?: string | null;
       destacado?: boolean;
       publicado?: boolean;
       disponibilidad?: Disponibilidad;
@@ -327,6 +339,23 @@ export class ProductService {
     if (data.descripcion) updateData.descripcion = data.descripcion.trim();
     if (data.precio !== undefined) updateData.precio = data.precio;
     if (data.precioOferta !== undefined) updateData.precioOferta = data.precioOferta;
+    if (typeof data.descuentoSegundaUnidad === "boolean") {
+      updateData.descuentoSegundaUnidad = data.descuentoSegundaUnidad;
+      if (!data.descuentoSegundaUnidad) {
+        updateData.segundoProductoDescuento = null;
+        updateData.segundoProductoPrecio = null;
+        updateData.segundoProductoMensaje = null;
+      }
+    }
+    if (data.segundoProductoDescuento !== undefined && updateData.descuentoSegundaUnidad !== false) {
+      updateData.segundoProductoDescuento = data.segundoProductoDescuento;
+    }
+    if (data.segundoProductoPrecio !== undefined && updateData.descuentoSegundaUnidad !== false) {
+      updateData.segundoProductoPrecio = data.segundoProductoPrecio;
+    }
+    if (data.segundoProductoMensaje !== undefined && updateData.descuentoSegundaUnidad !== false) {
+      updateData.segundoProductoMensaje = data.segundoProductoMensaje?.trim() || null;
+    }
     if (typeof data.destacado === "boolean") updateData.destacado = data.destacado;
     if (typeof data.publicado === "boolean") updateData.publicado = data.publicado;
     if (data.disponibilidad) updateData.disponibilidad = data.disponibilidad;

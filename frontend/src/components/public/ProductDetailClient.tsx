@@ -58,14 +58,16 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
         {/* Left: Gallery */}
         <div className="lg:col-span-6 space-y-4">
           {/* Active Image */}
-          <div className="relative aspect-square w-full rounded-3xl overflow-hidden bg-white border border-rose-100 shadow-lg">
-            <Image
-              src={selectedImage}
-              alt={producto.nombre}
-              fill
-              className="object-cover object-center"
-              priority
-            />
+          <div className="relative aspect-square w-full rounded-3xl overflow-hidden bg-white border border-rose-100 shadow-lg p-4 sm:p-6">
+            <div className="relative w-full h-full">
+              <Image
+                src={selectedImage}
+                alt={producto.nombre}
+                fill
+                className="object-contain object-center"
+                priority
+              />
+            </div>
             {producto.destacado && (
               <span className="absolute top-4 left-4 inline-flex items-center gap-1 bg-gradient-to-r from-amber-500 to-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -93,7 +95,7 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
                       : "border-stone-200 opacity-70 hover:opacity-100"
                   }`}
                 >
-                  <Image src={img.url} alt={`Vista ${idx + 1}`} fill className="object-cover" />
+                  <Image src={img.url} alt={`Vista ${idx + 1}`} fill className="object-contain p-1 bg-white" />
                 </button>
               ))}
             </div>
@@ -142,6 +144,49 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
                 </span>
               )}
             </div>
+
+            {/* Etiqueta Descuento en Segunda Unidad */}
+            {producto.descuentoSegundaUnidad &&
+              (producto.segundoProductoDescuento !== null && producto.segundoProductoDescuento !== undefined ||
+                producto.segundoProductoPrecio !== null && producto.segundoProductoPrecio !== undefined) && (() => {
+                  const orig = Number(producto.precio) || 0;
+                  const secondPrice =
+                    producto.segundoProductoPrecio !== null && producto.segundoProductoPrecio !== undefined
+                      ? Number(producto.segundoProductoPrecio)
+                      : orig * (1 - (Number(producto.segundoProductoDescuento) || 0) / 100);
+                  const pct =
+                    producto.segundoProductoDescuento !== null && producto.segundoProductoDescuento !== undefined
+                      ? Math.round(Number(producto.segundoProductoDescuento))
+                      : orig > 0
+                      ? Math.round((1 - secondPrice / orig) * 100)
+                      : 0;
+                  return (
+                    <div className="rounded-2xl overflow-hidden border border-purple-200 shadow-sm text-center max-w-sm">
+                      <div className="bg-stone-950 text-[#b6a6e6] text-xs font-extrabold tracking-widest uppercase pt-2 pb-1 px-3">
+                        SEGUNDA UNIDAD
+                      </div>
+                      <div className="bg-[#6d4aa1] text-white py-2 px-3 flex items-center justify-center gap-1.5 leading-none">
+                        <span className="text-4xl font-black tracking-tight">{pct}%</span>
+                        <span className="text-xs font-extrabold uppercase tracking-wider self-end pb-1">
+                          DESC.
+                        </span>
+                      </div>
+                      <div className="bg-white px-4 py-3 space-y-1">
+                        {producto.segundoProductoMensaje && (
+                          <p className="text-xs font-semibold text-stone-800 uppercase leading-snug">
+                            {producto.segundoProductoMensaje}
+                          </p>
+                        )}
+                        <p className="text-xs font-bold text-stone-700">
+                          DE {formatPrice(producto.precio)}
+                        </p>
+                        <p className="text-xl font-black text-[#6d4aa1] leading-tight">
+                          a {formatPrice(secondPrice)}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })()}
 
             {/* Availability pill */}
             <div className="flex items-center gap-2 text-xs">
