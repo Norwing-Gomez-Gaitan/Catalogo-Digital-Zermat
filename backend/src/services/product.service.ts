@@ -239,7 +239,7 @@ export class ProductService {
     categoriaId: string;
     nombre: string;
     slug?: string;
-    codigo: string;
+    codigo?: string | null;
     descripcion: string;
     precio: number;
     precioOferta?: number | null;
@@ -248,12 +248,17 @@ export class ProductService {
     disponibilidad?: Disponibilidad;
     imagenes?: { url: string; orden?: number; imagenPrincipal?: boolean }[];
   }) {
-    // Validar código único
-    const existingCode = await prisma.producto.findUnique({
-      where: { codigo: data.codigo.trim() },
-    });
-    if (existingCode) {
-      throw new AppError(`Ya existe un producto con el código: ${data.codigo}`, 409);
+    let codigoFinal = data.codigo?.trim();
+    if (codigoFinal) {
+      // Validar código único si el usuario lo proporcionó
+      const existingCode = await prisma.producto.findUnique({
+        where: { codigo: codigoFinal },
+      });
+      if (existingCode) {
+        throw new AppError(`Ya existe un producto con el código: ${codigoFinal}`, 409);
+      }
+    } else {
+      codigoFinal = `ZER-${Date.now().toString().slice(-6)}`;
     }
 
     let slug = data.slug ? generateSlug(data.slug) : generateSlug(data.nombre);
@@ -267,7 +272,7 @@ export class ProductService {
         categoriaId: data.categoriaId,
         nombre: data.nombre.trim(),
         slug,
-        codigo: data.codigo.trim(),
+        codigo: codigoFinal,
         descripcion: data.descripcion.trim(),
         precio: data.precio,
         precioOferta: data.precioOferta || null,

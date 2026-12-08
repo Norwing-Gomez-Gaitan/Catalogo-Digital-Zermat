@@ -190,7 +190,7 @@ export default function AdminProductosPage() {
 
     const payload = {
       nombre: formData.nombre.trim(),
-      codigo: formData.codigo.trim(),
+      ...(formData.codigo.trim() ? { codigo: formData.codigo.trim() } : {}),
       categoriaId: formData.categoriaId,
       descripcion: formData.descripcion.trim(),
       precio: parseFloat(formData.precio),
@@ -482,14 +482,13 @@ export default function AdminProductosPage() {
                   {/* Código */}
                   <div>
                     <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      Código / Referencia *
+                      Código / Referencia (Opcional)
                     </label>
                     <input
                       type="text"
-                      required
                       value={formData.codigo}
                       onChange={(e) => setFormData({ ...formData, codigo: e.target.value })}
-                      placeholder="Ej: ZER-001"
+                      placeholder="Ej: ZER-001 (opcional)"
                       className="w-full px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:outline-none focus:border-pink-600"
                     />
                   </div>
@@ -517,7 +516,7 @@ export default function AdminProductosPage() {
                   {/* Precio Normal */}
                   <div>
                     <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      Precio Normal (MXN) *
+                      Precio Normal (C$ Córdobas) *
                     </label>
                     <input
                       type="number"

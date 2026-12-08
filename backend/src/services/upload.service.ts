@@ -4,6 +4,25 @@ import { getSupabaseClient, SUPABASE_BUCKET } from "../config/supabase.js";
 import { AppError } from "../middlewares/error.middleware.js";
 
 export class UploadService {
+  private static async ensureBucketExists(supabase: NonNullable<ReturnType<typeof getSupabaseClient>>) {
+    const { data: bucket, error: getError } = await supabase.storage.getBucket(SUPABASE_BUCKET);
+
+    if (bucket && !getError) {
+      return;
+    }
+
+    const { error: createError } = await supabase.storage.createBucket(SUPABASE_BUCKET, {
+      public: true,
+      fileSizeLimit: 5 * 1024 * 1024,
+      allowedMimeTypes: ["image/jpeg", "image/png", "image/webp", "image/gif"],
+    });
+
+    if (createError && !createError.message.toLowerCase().includes("already exists")) {
+      console.error("Error creando bucket en Supabase Storage:", createError);
+      throw new AppError(`Error preparando almacenamiento en Supabase: ${createError.message}`, 500);
+    }
+  }
+
   static async uploadFile(file: Express.Multer.File, folder = "productos"): Promise<string> {
     if (!file) {
       throw new AppError("No se ha enviado ningún archivo", 400);
@@ -27,6 +46,8 @@ export class UploadService {
     const supabase = getSupabaseClient();
 
     if (supabase) {
+      await this.ensureBucketExists(supabase);
+
       // Subir a Supabase Storage
       const { data, error } = await supabase.storage
         .from(SUPABASE_BUCKET)

@@ -40,7 +40,7 @@ export const productoSchema = z.object({
   categoriaId: z.string().uuid("ID de categoría inválido"),
   nombre: z.string().min(2, "El nombre del producto es obligatorio"),
   slug: z.string().optional(),
-  codigo: z.string().min(2, "El código es obligatorio"),
+  codigo: z.string().trim().optional().nullable(),
   descripcion: z.string().min(5, "La descripción debe tener al menos 5 caracteres"),
   precio: z.coerce.number().positive("El precio debe ser un número positivo"),
   precioOferta: z.coerce.number().positive("El precio de oferta debe ser positivo").optional().nullable(),
@@ -49,7 +49,7 @@ export const productoSchema = z.object({
   disponibilidad: z.enum(["DISPONIBLE", "AGOTADO", "SOBRE_PEDIDO"]).default("DISPONIBLE"),
   imagenes: z.array(
     z.object({
-      url: z.string().url("URL de imagen inválida"),
+      url: z.string().min(1, "URL de imagen inválida"),
       orden: z.number().int().default(0),
       imagenPrincipal: z.boolean().default(false),
     })
