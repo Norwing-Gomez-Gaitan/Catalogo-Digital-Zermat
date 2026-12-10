@@ -8,10 +8,11 @@ export function cn(...inputs: ClassValue[]) {
 export function formatPrice(amount: number | string | null | undefined): string {
   if (amount === null || amount === undefined) return "";
   const num = typeof amount === "string" ? parseFloat(amount) : amount;
-  if (isNaN(num)) return "C$0.00";
+  if (isNaN(num)) return "C$0";
+  const rounded = Math.round(num);
   const formatted = new Intl.NumberFormat("es-NI", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(num);
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(rounded);
   return `C$${formatted}`;
 }

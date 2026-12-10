@@ -47,7 +47,6 @@ export default function AdminProductosPage() {
     descuentoSegundaUnidad: false,
     segundoProductoDescuento: "",
     segundoProductoPrecio: "",
-    segundoProductoMensaje: "",
     imagenes: [] as { url: string; imagenPrincipal: boolean; orden: number }[],
   });
 
@@ -109,7 +108,6 @@ export default function AdminProductosPage() {
       descuentoSegundaUnidad: false,
       segundoProductoDescuento: "",
       segundoProductoPrecio: "",
-      segundoProductoMensaje: "",
       imagenes: [],
     });
     setModalOpen(true);
@@ -122,15 +120,18 @@ export default function AdminProductosPage() {
       codigo: prod.codigo,
       categoriaId: prod.categoriaId,
       descripcion: prod.descripcion,
-      precio: String(prod.precio),
-      precioOferta: prod.precioOferta ? String(prod.precioOferta) : "",
+      precio: String(Math.round(Number(prod.precio))),
+      precioOferta: prod.precioOferta ? String(Math.round(Number(prod.precioOferta))) : "",
       disponibilidad: prod.disponibilidad,
       destacado: prod.destacado,
       publicado: prod.publicado,
       descuentoSegundaUnidad: Boolean(prod.descuentoSegundaUnidad),
-      segundoProductoDescuento: prod.segundoProductoDescuento ? String(prod.segundoProductoDescuento) : "",
-      segundoProductoPrecio: prod.segundoProductoPrecio ? String(prod.segundoProductoPrecio) : "",
-      segundoProductoMensaje: prod.segundoProductoMensaje || "",
+      segundoProductoDescuento: prod.segundoProductoDescuento
+        ? String(Math.round(Number(prod.segundoProductoDescuento)))
+        : "",
+      segundoProductoPrecio: prod.segundoProductoPrecio
+        ? String(Math.round(Number(prod.segundoProductoPrecio)))
+        : "",
       imagenes: prod.imagenes?.map((img: any) => ({
         url: img.url,
         imagenPrincipal: img.imagenPrincipal,
@@ -205,23 +206,19 @@ export default function AdminProductosPage() {
       ...(formData.codigo.trim() ? { codigo: formData.codigo.trim() } : {}),
       categoriaId: formData.categoriaId,
       descripcion: formData.descripcion.trim(),
-      precio: parseFloat(formData.precio),
-      precioOferta: formData.precioOferta ? parseFloat(formData.precioOferta) : null,
+      precio: Math.round(parseFloat(formData.precio)),
+      precioOferta: formData.precioOferta ? Math.round(parseFloat(formData.precioOferta)) : null,
       disponibilidad: formData.disponibilidad,
       destacado: formData.destacado,
       publicado: formData.publicado,
       descuentoSegundaUnidad: formData.descuentoSegundaUnidad,
       segundoProductoDescuento:
         formData.descuentoSegundaUnidad && formData.segundoProductoDescuento
-          ? parseFloat(formData.segundoProductoDescuento)
+          ? Math.round(parseFloat(formData.segundoProductoDescuento))
           : null,
       segundoProductoPrecio:
         formData.descuentoSegundaUnidad && formData.segundoProductoPrecio
-          ? parseFloat(formData.segundoProductoPrecio)
-          : null,
-      segundoProductoMensaje:
-        formData.descuentoSegundaUnidad && formData.segundoProductoMensaje.trim()
-          ? formData.segundoProductoMensaje.trim()
+          ? Math.round(parseFloat(formData.segundoProductoPrecio))
           : null,
       imagenes: formData.imagenes,
     };
@@ -545,11 +542,12 @@ export default function AdminProductosPage() {
                     </label>
                     <input
                       type="number"
-                      step="0.01"
+                      step="1"
+                      min="0"
                       required
                       value={formData.precio}
                       onChange={(e) => setFormData({ ...formData, precio: e.target.value })}
-                      placeholder="650.00"
+                      placeholder="650"
                       className="w-full px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:outline-none focus:border-pink-600"
                     />
                   </div>
@@ -561,10 +559,11 @@ export default function AdminProductosPage() {
                     </label>
                     <input
                       type="number"
-                      step="0.01"
+                      step="1"
+                      min="0"
                       value={formData.precioOferta}
                       onChange={(e) => setFormData({ ...formData, precioOferta: e.target.value })}
-                      placeholder="550.00"
+                      placeholder="550"
                       className="w-full px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:outline-none focus:border-pink-600"
                     />
                   </div>
@@ -637,7 +636,7 @@ export default function AdminProductosPage() {
                           </label>
                           <input
                             type="number"
-                            step="0.01"
+                            step="1"
                             min="0"
                             max="100"
                             value={formData.segundoProductoDescuento}
@@ -647,7 +646,7 @@ export default function AdminProductosPage() {
                               const base = parseFloat(formData.precio);
                               let nextPrice = formData.segundoProductoPrecio;
                               if (!isNaN(pct) && !isNaN(base) && base > 0) {
-                                nextPrice = (base * (1 - pct / 100)).toFixed(2);
+                                nextPrice = String(Math.round(base * (1 - pct / 100)));
                               }
                               setFormData({
                                 ...formData,
@@ -666,7 +665,7 @@ export default function AdminProductosPage() {
                           </label>
                           <input
                             type="number"
-                            step="0.01"
+                            step="1"
                             min="0"
                             value={formData.segundoProductoPrecio}
                             onChange={(e) => {
@@ -683,25 +682,10 @@ export default function AdminProductosPage() {
                                 segundoProductoDescuento: nextPct,
                               });
                             }}
-                            placeholder="Ej: 390.00"
+                            placeholder="Ej: 390"
                             className="w-full px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs focus:outline-none focus:border-purple-600"
                           />
                         </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-purple-900 mb-1">
-                          Mensaje de la Etiqueta
-                        </label>
-                        <textarea
-                          rows={2}
-                          value={formData.segundoProductoMensaje}
-                          onChange={(e) =>
-                            setFormData({ ...formData, segundoProductoMensaje: e.target.value })
-                          }
-                          placeholder="Ej: COMPRA 1 TINTA LABIAL DE LARGA DURACIÓN + BÁLSAMO HIDRATANTE Y LLEVA LA SEGUNDA"
-                          className="w-full px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs focus:outline-none focus:border-purple-600"
-                        />
                       </div>
                     </div>
                   )}

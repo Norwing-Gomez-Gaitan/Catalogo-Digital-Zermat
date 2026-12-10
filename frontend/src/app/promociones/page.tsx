@@ -110,7 +110,7 @@ export default async function PromocionesPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
             {ofertas.map((prod: any) => (
               <ProductCard
                 key={prod.id}

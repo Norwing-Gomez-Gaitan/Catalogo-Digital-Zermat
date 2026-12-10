@@ -78,7 +78,43 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <div className="group bg-white rounded-2xl overflow-hidden border border-rose-100/70 shadow-sm hover:shadow-xl hover:border-pink-300 transition-all duration-300 flex flex-col justify-between">
       <div>
-        {/* Image Container with Badges */}
+        {/* Badges Header Bar (fuera de la imagen para no taparla) */}
+        <div className="px-3.5 pt-3 pb-2 flex items-center justify-between gap-2 bg-white border-b border-rose-50/80 min-h-[2.5rem]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {producto.destacado && (
+              <span className="inline-flex items-center gap-1 bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm tracking-wide uppercase">
+                <Sparkles className="w-2.5 h-2.5" />
+                Destacado
+              </span>
+            )}
+            {isOferta && (
+              <span className="inline-flex items-center gap-1 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm tracking-wide uppercase">
+                <Tag className="w-2.5 h-2.5" />
+                Oferta
+              </span>
+            )}
+          </div>
+
+          <div className="shrink-0">
+            {producto.disponibilidad === "DISPONIBLE" && (
+              <span className="bg-emerald-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm">
+                Disponible
+              </span>
+            )}
+            {producto.disponibilidad === "AGOTADO" && (
+              <span className="bg-stone-800 text-stone-200 text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm">
+                Agotado
+              </span>
+            )}
+            {producto.disponibilidad === "SOBRE_PEDIDO" && (
+              <span className="bg-amber-600 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm">
+                Sobre Pedido
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Image Container */}
         <div className="relative w-full aspect-square bg-white overflow-hidden p-4 border-b border-rose-50">
           <Link href={`/producto/${producto.slug}`} className="relative block w-full h-full">
             <Image
@@ -89,41 +125,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
           </Link>
-
-          {/* Badges Overlay */}
-          <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-            {producto.destacado && (
-              <span className="inline-flex items-center gap-1 bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm tracking-wide uppercase">
-                <Sparkles className="w-3 h-3" />
-                Destacado
-              </span>
-            )}
-            {isOferta && (
-              <span className="inline-flex items-center gap-1 bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm tracking-wide uppercase">
-                <Tag className="w-3 h-3" />
-                Oferta
-              </span>
-            )}
-          </div>
-
-          {/* Availability Status Badge */}
-          <div className="absolute top-3 right-3 z-10">
-            {producto.disponibilidad === "DISPONIBLE" && (
-              <span className="bg-emerald-500/90 backdrop-blur-sm text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm">
-                Disponible
-              </span>
-            )}
-            {producto.disponibilidad === "AGOTADO" && (
-              <span className="bg-stone-800/90 backdrop-blur-sm text-stone-200 text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm">
-                Agotado
-              </span>
-            )}
-            {producto.disponibilidad === "SOBRE_PEDIDO" && (
-              <span className="bg-amber-600/90 backdrop-blur-sm text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm">
-                Sobre Pedido
-              </span>
-            )}
-          </div>
 
           {/* Quick View Button on Hover */}
           <Link
@@ -191,17 +192,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   DESC.
                 </span>
               </div>
-              <div className="bg-white px-2.5 py-2 space-y-0.5">
-                {producto.segundoProductoMensaje && (
-                  <p className="text-[10px] font-semibold text-stone-800 uppercase leading-tight">
-                    {producto.segundoProductoMensaje}
-                  </p>
-                )}
-                <p className="text-[11px] font-bold text-stone-700">
-                  DE {formatPrice(producto.precio)}
-                </p>
-                <p className="text-base font-black text-[#6d4aa1] leading-tight">
-                  a {formatPrice(secondUnitPrice)}
+              <div className="bg-white px-2.5 py-2">
+                <p className="text-xs font-bold text-stone-700">
+                  De {formatPrice(producto.precio)}{" "}
+                  <span className="text-base font-black text-[#6d4aa1]">
+                    a {formatPrice(secondUnitPrice)}
+                  </span>
                 </p>
               </div>
             </div>

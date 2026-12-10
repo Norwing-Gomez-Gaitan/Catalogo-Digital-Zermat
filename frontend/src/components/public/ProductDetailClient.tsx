@@ -57,6 +57,23 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
         {/* Left: Gallery */}
         <div className="lg:col-span-6 space-y-4">
+          {(producto.destacado || isOferta) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {producto.destacado && (
+                <span className="inline-flex items-center gap-1 bg-gradient-to-r from-amber-500 to-rose-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Destacado
+                </span>
+              )}
+              {isOferta && (
+                <span className="inline-flex items-center gap-1 bg-rose-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm uppercase tracking-wider">
+                  <Tag className="w-3.5 h-3.5" />
+                  En Oferta
+                </span>
+              )}
+            </div>
+          )}
+
           {/* Active Image */}
           <div className="relative aspect-square w-full rounded-3xl overflow-hidden bg-white border border-rose-100 shadow-lg p-4 sm:p-6">
             <div className="relative w-full h-full">
@@ -68,18 +85,6 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
                 priority
               />
             </div>
-            {producto.destacado && (
-              <span className="absolute top-4 left-4 inline-flex items-center gap-1 bg-gradient-to-r from-amber-500 to-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
-                Destacado
-              </span>
-            )}
-            {isOferta && (
-              <span className="absolute top-4 right-4 inline-flex items-center gap-1 bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md uppercase tracking-wider">
-                <Tag className="w-3.5 h-3.5" />
-                En Oferta
-              </span>
-            )}
           </div>
 
           {/* Thumbnails */}
@@ -171,17 +176,12 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
                           DESC.
                         </span>
                       </div>
-                      <div className="bg-white px-4 py-3 space-y-1">
-                        {producto.segundoProductoMensaje && (
-                          <p className="text-xs font-semibold text-stone-800 uppercase leading-snug">
-                            {producto.segundoProductoMensaje}
-                          </p>
-                        )}
-                        <p className="text-xs font-bold text-stone-700">
-                          DE {formatPrice(producto.precio)}
-                        </p>
-                        <p className="text-xl font-black text-[#6d4aa1] leading-tight">
-                          a {formatPrice(secondPrice)}
+                      <div className="bg-white px-4 py-3">
+                        <p className="text-sm font-bold text-stone-700">
+                          De {formatPrice(producto.precio)}{" "}
+                          <span className="text-xl font-black text-[#6d4aa1]">
+                            a {formatPrice(secondPrice)}
+                          </span>
                         </p>
                       </div>
                     </div>
@@ -279,7 +279,7 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
             {relacionados.map((item: any) => (
               <ProductCard
                 key={item.id}
