@@ -6,44 +6,35 @@ import Image from "next/image";
 interface CategoryImageProps {
   src: string;
   alt: string;
+  aspectClass?: string;
   hoverZoom?: boolean;
 }
-
-type Orientation = "square" | "landscape" | "portrait";
 
 export const CategoryImage: React.FC<CategoryImageProps> = ({
   src,
   alt,
+  aspectClass = "aspect-square",
   hoverZoom = false,
 }) => {
-  const [orientation, setOrientation] = useState<Orientation>("square");
+  const [fitClass, setFitClass] = useState<"object-contain" | "object-fill">("object-fill");
 
   const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget;
     if (!img.naturalWidth || !img.naturalHeight) return;
 
     const ratio = img.naturalWidth / img.naturalHeight;
-    if (ratio > 1.12) {
-      setOrientation("landscape");
-    } else if (ratio < 0.88) {
-      setOrientation("portrait");
+    // Si es cuadrada (tanto alta como ancha), se deja normal y completa con object-contain.
+    // Si es más ancha que alta o más alta que ancha, se estira al contenedor fijo con object-fill.
+    if (ratio >= 0.9 && ratio <= 1.1) {
+      setFitClass("object-contain");
     } else {
-      setOrientation("square");
+      setFitClass("object-fill");
     }
   };
 
-  const aspectClass =
-    orientation === "landscape"
-      ? "aspect-[4/3]"
-      : orientation === "portrait"
-      ? "aspect-[3/4]"
-      : "aspect-square";
-
-  const fitClass = orientation === "square" ? "object-contain" : "object-fill";
-
   return (
     <div
-      className={`relative w-full ${aspectClass} rounded-xl overflow-hidden border border-rose-200/80 bg-white shadow-sm transition-all duration-300`}
+      className={`relative w-full ${aspectClass} rounded-xl overflow-hidden border border-rose-200/80 bg-white shadow-sm`}
     >
       <Image
         src={src}

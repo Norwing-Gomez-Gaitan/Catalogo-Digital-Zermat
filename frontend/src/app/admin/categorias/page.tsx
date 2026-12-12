@@ -188,11 +188,11 @@ export default function AdminCategoriasPage() {
         </div>
 
         {/* Categories Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {categorias.map((cat) => (
             <div
               key={cat.id}
-              className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+              className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between h-full"
             >
               <div>
                 <div className="px-4 pt-3 pb-2 flex items-center justify-between border-b border-stone-100 bg-white">
@@ -214,6 +214,7 @@ export default function AdminCategoriasPage() {
                   <CategoryImage
                     src={cat.imagen || "/images/logo-zermat.png"}
                     alt={cat.nombre}
+                    aspectClass="aspect-[16/10]"
                   />
                 </div>
 
