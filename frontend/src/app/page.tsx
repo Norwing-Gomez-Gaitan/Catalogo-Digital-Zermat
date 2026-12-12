@@ -6,6 +6,7 @@ import { Footer } from "@/components/public/Footer";
 import { ProductCard } from "@/components/public/ProductCard";
 import { WhatsAppFloatingButton } from "@/components/public/WhatsAppFloatingButton";
 import { HeroBannerImage } from "@/components/public/HeroBannerImage";
+import { CategoryImage } from "@/components/shared/CategoryImage";
 import {
   MessageCircle,
   Sparkles,
@@ -187,18 +188,15 @@ export default async function HomePage() {
                 href={`/catalogo?categoria=${cat.slug}`}
                 className="group rounded-2xl overflow-hidden bg-white border border-rose-100/70 shadow-sm hover:shadow-xl hover:border-pink-300 transition-all duration-300 flex flex-col"
               >
-                <div className="relative w-full aspect-square bg-white p-3 border-b border-rose-50 overflow-hidden">
-                  <div className="relative w-full h-full">
-                    <Image
-                      src={
-                        cat.imagen ||
-                        "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80"
-                      }
-                      alt={cat.nombre}
-                      fill
-                      className="object-contain object-center group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
+                <div className="p-3 pb-0 bg-white">
+                  <CategoryImage
+                    src={
+                      cat.imagen ||
+                      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80"
+                    }
+                    alt={cat.nombre}
+                    hoverZoom
+                  />
                 </div>
                 <div className="p-4 bg-white">
                   <h3 className="font-serif text-base sm:text-lg font-bold text-gray-900 group-hover:text-pink-700 transition-colors">

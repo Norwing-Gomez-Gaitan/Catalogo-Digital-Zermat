@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import { CategoryImage } from "@/components/shared/CategoryImage";
 import { api } from "@/lib/api";
 import {
   FolderTree,
@@ -188,7 +188,7 @@ export default function AdminCategoriasPage() {
         </div>
 
         {/* Categories Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
           {categorias.map((cat) => (
             <div
               key={cat.id}
@@ -210,15 +210,11 @@ export default function AdminCategoriasPage() {
                   </span>
                 </div>
 
-                <div className="relative aspect-[16/10] bg-white p-3 border-b border-stone-100 overflow-hidden">
-                  <div className="relative w-full h-full">
-                    <Image
-                      src={cat.imagen || "/images/logo-zermat.png"}
-                      alt={cat.nombre}
-                      fill
-                      className="object-contain object-center"
-                    />
-                  </div>
+                <div className="p-3 pb-0 bg-white">
+                  <CategoryImage
+                    src={cat.imagen || "/images/logo-zermat.png"}
+                    alt={cat.nombre}
+                  />
                 </div>
 
                 <div className="p-5 space-y-2">
