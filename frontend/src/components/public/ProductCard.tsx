@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MessageCircle, Sparkles, Tag, Eye } from "lucide-react";
@@ -27,7 +27,21 @@ interface ProductCardProps {
       nombre: string;
       slug: string;
     };
+    segundaCategoria?: {
+      id: string;
+      nombre: string;
+      slug: string;
+    } | null;
     imagenes?: { url: string; imagenPrincipal?: boolean }[];
+    variantes?: {
+      id: string;
+      nombre: string;
+      codigo?: string | null;
+      precio?: number | string | null;
+      precioOferta?: number | string | null;
+      disponibilidad: "DISPONIBLE" | "AGOTADO" | "SOBRE_PEDIDO";
+      imagenUrl?: string | null;
+    }[];
   };
   whatsappNumber?: string;
   customTemplate?: string;
@@ -38,13 +52,35 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   whatsappNumber = DEFAULT_WHATSAPP,
   customTemplate,
 }) => {
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState<number | null>(null);
+
+  const activeVariant =
+    selectedVariantIdx !== null && producto.variantes?.[selectedVariantIdx]
+      ? producto.variantes[selectedVariantIdx]
+      : null;
+
   const principalImg =
+    activeVariant?.imagenUrl ||
     producto.imagenes?.find((img) => img.imagenPrincipal)?.url ||
     producto.imagenes?.[0]?.url ||
     "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80";
 
-  const isOferta = !!producto.precioOferta && Number(producto.precioOferta) < Number(producto.precio);
-  const currentPrice = isOferta ? producto.precioOferta : producto.precio;
+  const activePrecio =
+    activeVariant?.precio !== null && activeVariant?.precio !== undefined
+      ? activeVariant.precio
+      : producto.precio;
+  const activePrecioOferta =
+    activeVariant?.precioOferta !== null && activeVariant?.precioOferta !== undefined
+      ? activeVariant.precioOferta
+      : activeVariant?.precio !== null && activeVariant?.precio !== undefined
+      ? null
+      : producto.precioOferta;
+
+  const isOferta = !!activePrecioOferta && Number(activePrecioOferta) < Number(activePrecio);
+  const currentPrice = isOferta ? activePrecioOferta : activePrecio;
+  const activeCodigo = activeVariant?.codigo || producto.codigo;
+  const activeDisponibilidad = activeVariant?.disponibilidad || producto.disponibilidad;
+  const activeNombre = activeVariant ? `${producto.nombre} (${activeVariant.nombre})` : producto.nombre;
 
   const hasSecondUnit = Boolean(
     producto.descuentoSegundaUnidad &&
@@ -68,8 +104,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const whatsappUrl = buildWhatsAppProductUrl(
     whatsappNumber,
     {
-      nombre: producto.nombre,
-      codigo: producto.codigo,
+      nombre: activeNombre,
+      codigo: activeCodigo,
       precio: currentPrice,
     },
     customTemplate
@@ -96,17 +132,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
 
           <div className="shrink-0">
-            {producto.disponibilidad === "DISPONIBLE" && (
+            {activeDisponibilidad === "DISPONIBLE" && (
               <span className="bg-emerald-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm">
                 Disponible
               </span>
             )}
-            {producto.disponibilidad === "AGOTADO" && (
+            {activeDisponibilidad === "AGOTADO" && (
               <span className="bg-stone-800 text-stone-200 text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm">
                 Agotado
               </span>
             )}
-            {producto.disponibilidad === "SOBRE_PEDIDO" && (
+            {activeDisponibilidad === "SOBRE_PEDIDO" && (
               <span className="bg-amber-600 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm">
                 Sobre Pedido
               </span>
@@ -139,12 +175,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Content */}
         <div className="p-4 sm:p-5">
           {/* Category & Code */}
-          <div className="flex items-center justify-between text-xs text-gray-400 mb-1.5">
-            <span className="font-medium text-pink-700 tracking-wider uppercase text-[11px]">
+          <div className="flex items-center justify-between gap-2 text-xs text-gray-400 mb-1.5">
+            <span className="font-medium text-pink-700 tracking-wider uppercase text-[11px] truncate">
               {producto.categoria?.nombre || "Zermat"}
+              {producto.segundaCategoria ? ` • ${producto.segundaCategoria.nombre}` : ""}
             </span>
-            <span className="bg-stone-100 text-stone-600 font-mono text-[10px] px-2 py-0.5 rounded-md font-semibold">
-              Cód: {producto.codigo}
+            <span className="bg-stone-100 text-stone-600 font-mono text-[10px] px-2 py-0.5 rounded-md font-semibold shrink-0">
+              Cód: {activeCodigo}
             </span>
           </div>
 
@@ -165,18 +202,45 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             {isOferta ? (
               <>
                 <span className="text-lg font-bold text-rose-700">
-                  {formatPrice(producto.precioOferta)}
+                  {formatPrice(activePrecioOferta)}
                 </span>
                 <span className="text-xs text-gray-400 line-through">
-                  {formatPrice(producto.precio)}
+                  {formatPrice(activePrecio)}
                 </span>
               </>
             ) : (
               <span className="text-lg font-bold text-gray-900">
-                {formatPrice(producto.precio)}
+                {formatPrice(activePrecio)}
               </span>
             )}
           </div>
+
+          {/* Variantes rápidas */}
+          {producto.variantes && producto.variantes.length > 0 && (
+            <div className="mt-3 space-y-1.5">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-stone-400">
+                Variantes:
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {producto.variantes.map((v, idx) => (
+                  <button
+                    key={v.id || idx}
+                    type="button"
+                    onClick={() =>
+                      setSelectedVariantIdx(selectedVariantIdx === idx ? null : idx)
+                    }
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-colors ${
+                      selectedVariantIdx === idx
+                        ? "bg-pink-700 text-white border-pink-700"
+                        : "bg-stone-50 text-stone-700 border-stone-200 hover:border-pink-400"
+                    }`}
+                  >
+                    {v.nombre}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Etiqueta Descuento en Segunda Unidad */}
           {hasSecondUnit && (

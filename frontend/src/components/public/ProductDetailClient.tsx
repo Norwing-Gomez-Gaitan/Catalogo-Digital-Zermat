@@ -26,15 +26,37 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
   const initialMain = imagenes.find((img: any) => img.imagenPrincipal)?.url || imagenes[0].url;
   const [selectedImage, setSelectedImage] = useState(initialMain);
 
-  const isOferta = !!producto.precioOferta && Number(producto.precioOferta) < Number(producto.precio);
-  const currentPrice = isOferta ? producto.precioOferta : producto.precio;
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState<number | null>(null);
+
+  const activeVariant =
+    selectedVariantIdx !== null && producto.variantes?.[selectedVariantIdx]
+      ? producto.variantes[selectedVariantIdx]
+      : null;
+
+  const activeImage = activeVariant?.imagenUrl || selectedImage;
+  const activePrecio =
+    activeVariant?.precio !== null && activeVariant?.precio !== undefined
+      ? activeVariant.precio
+      : producto.precio;
+  const activePrecioOferta =
+    activeVariant?.precioOferta !== null && activeVariant?.precioOferta !== undefined
+      ? activeVariant.precioOferta
+      : activeVariant?.precio !== null && activeVariant?.precio !== undefined
+      ? null
+      : producto.precioOferta;
+
+  const isOferta = !!activePrecioOferta && Number(activePrecioOferta) < Number(activePrecio);
+  const currentPrice = isOferta ? activePrecioOferta : activePrecio;
+  const activeCodigo = activeVariant?.codigo || producto.codigo;
+  const activeDisponibilidad = activeVariant?.disponibilidad || producto.disponibilidad;
+  const activeNombre = activeVariant ? `${producto.nombre} (${activeVariant.nombre})` : producto.nombre;
 
   const whatsappNumber = config?.whatsapp || DEFAULT_WHATSAPP;
   const whatsappUrl = buildWhatsAppProductUrl(
     whatsappNumber,
     {
-      nombre: producto.nombre,
-      codigo: producto.codigo,
+      nombre: activeNombre,
+      codigo: activeCodigo,
       precio: currentPrice,
     },
     config?.mensajeWhatsApp
@@ -78,8 +100,8 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
           <div className="relative aspect-square w-full rounded-3xl overflow-hidden bg-white border border-rose-100 shadow-lg p-4 sm:p-6">
             <div className="relative w-full h-full">
               <Image
-                src={selectedImage}
-                alt={producto.nombre}
+                src={activeImage}
+                alt={activeNombre}
                 fill
                 className="object-contain object-center"
                 priority
@@ -111,15 +133,25 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
         <div className="lg:col-span-6 space-y-6 flex flex-col justify-between">
           <div className="space-y-4">
             {/* Category and Code */}
-            <div className="flex items-center justify-between">
-              <Link
-                href={`/catalogo?categoria=${producto.categoria?.slug}`}
-                className="text-xs font-bold uppercase tracking-widest text-pink-700 hover:text-pink-900 bg-pink-50 px-3 py-1 rounded-full"
-              >
-                {producto.categoria?.nombre}
-              </Link>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/catalogo?categoria=${producto.categoria?.slug}`}
+                  className="text-xs font-bold uppercase tracking-widest text-pink-700 hover:text-pink-900 bg-pink-50 px-3 py-1 rounded-full"
+                >
+                  {producto.categoria?.nombre}
+                </Link>
+                {producto.segundaCategoria && (
+                  <Link
+                    href={`/catalogo?categoria=${producto.segundaCategoria.slug}`}
+                    className="text-xs font-bold uppercase tracking-widest text-purple-700 hover:text-purple-900 bg-purple-50 px-3 py-1 rounded-full"
+                  >
+                    {producto.segundaCategoria.nombre}
+                  </Link>
+                )}
+              </div>
               <span className="font-mono text-xs font-semibold bg-stone-100 text-stone-700 px-3 py-1 rounded-full">
-                Código: {producto.codigo}
+                Código: {activeCodigo}
               </span>
             </div>
 
@@ -133,22 +165,54 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
               {isOferta ? (
                 <>
                   <span className="text-3xl font-extrabold text-rose-700">
-                    {formatPrice(producto.precioOferta)}
+                    {formatPrice(activePrecioOferta)}
                   </span>
                   <span className="text-base text-stone-400 line-through">
-                    {formatPrice(producto.precio)}
+                    {formatPrice(activePrecio)}
                   </span>
                   <span className="text-xs font-bold text-rose-600 bg-white border border-rose-200 px-2 py-0.5 rounded-full">
                     Ahorras{" "}
-                    {formatPrice(Number(producto.precio) - Number(producto.precioOferta))}
+                    {formatPrice(Number(activePrecio) - Number(activePrecioOferta))}
                   </span>
                 </>
               ) : (
                 <span className="text-3xl font-extrabold text-gray-900">
-                  {formatPrice(producto.precio)}
+                  {formatPrice(activePrecio)}
                 </span>
               )}
             </div>
+
+            {/* Selector de Variantes */}
+            {producto.variantes && producto.variantes.length > 0 && (
+              <div className="space-y-2">
+                <span className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                  Selecciona una variante:
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {producto.variantes.map((v: any, idx: number) => (
+                    <button
+                      key={v.id || idx}
+                      type="button"
+                      onClick={() =>
+                        setSelectedVariantIdx(selectedVariantIdx === idx ? null : idx)
+                      }
+                      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+                        selectedVariantIdx === idx
+                          ? "bg-pink-700 text-white border-pink-700 shadow-sm"
+                          : "bg-white text-stone-800 border-stone-200 hover:border-pink-400"
+                      }`}
+                    >
+                      {v.imagenUrl && (
+                        <span className="relative w-5 h-5 rounded-md overflow-hidden bg-white shrink-0">
+                          <Image src={v.imagenUrl} alt={v.nombre} fill className="object-contain" />
+                        </span>
+                      )}
+                      <span>{v.nombre}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Etiqueta Descuento en Segunda Unidad */}
             {producto.descuentoSegundaUnidad &&
@@ -191,18 +255,18 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
             {/* Availability pill */}
             <div className="flex items-center gap-2 text-xs">
               <span className="font-medium text-stone-500">Disponibilidad:</span>
-              {producto.disponibilidad === "DISPONIBLE" && (
+              {activeDisponibilidad === "DISPONIBLE" && (
                 <span className="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 border border-emerald-200 font-semibold px-3 py-1 rounded-full">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                   En Existencia / Disponible
                 </span>
               )}
-              {producto.disponibilidad === "AGOTADO" && (
+              {activeDisponibilidad === "AGOTADO" && (
                 <span className="text-stone-700 bg-stone-100 font-semibold px-3 py-1 rounded-full">
                   Agotado temporalmente
                 </span>
               )}
-              {producto.disponibilidad === "SOBRE_PEDIDO" && (
+              {activeDisponibilidad === "SOBRE_PEDIDO" && (
                 <span className="text-amber-800 bg-amber-50 border border-amber-200 font-semibold px-3 py-1 rounded-full">
                   Disponible Sobre Pedido
                 </span>

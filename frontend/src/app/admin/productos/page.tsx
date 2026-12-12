@@ -38,6 +38,7 @@ export default function AdminProductosPage() {
     nombre: "",
     codigo: "",
     categoriaId: "",
+    segundaCategoriaId: "",
     descripcion: "",
     precio: "",
     precioOferta: "",
@@ -48,10 +49,20 @@ export default function AdminProductosPage() {
     segundoProductoDescuento: "",
     segundoProductoPrecio: "",
     imagenes: [] as { url: string; imagenPrincipal: boolean; orden: number }[],
+    variantes: [] as {
+      nombre: string;
+      codigo: string;
+      precio: string;
+      precioOferta: string;
+      disponibilidad: string;
+      imagenUrl: string;
+    }[],
   });
 
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingVariantIdx, setUploadingVariantIdx] = useState<number | null>(null);
   const [imageUrlInput, setImageUrlInput] = useState("");
+  const [modalError, setModalError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -95,10 +106,12 @@ export default function AdminProductosPage() {
 
   const handleOpenCreate = () => {
     setEditingProduct(null);
+    setModalError(null);
     setFormData({
       nombre: "",
       codigo: "",
       categoriaId: categorias[0]?.id || "",
+      segundaCategoriaId: "",
       descripcion: "",
       precio: "",
       precioOferta: "",
@@ -109,16 +122,19 @@ export default function AdminProductosPage() {
       segundoProductoDescuento: "",
       segundoProductoPrecio: "",
       imagenes: [],
+      variantes: [],
     });
     setModalOpen(true);
   };
 
   const handleOpenEdit = (prod: any) => {
     setEditingProduct(prod);
+    setModalError(null);
     setFormData({
       nombre: prod.nombre,
-      codigo: prod.codigo,
+      codigo: prod.codigo || "",
       categoriaId: prod.categoriaId,
+      segundaCategoriaId: prod.segundaCategoriaId || "",
       descripcion: prod.descripcion,
       precio: String(Math.round(Number(prod.precio))),
       precioOferta: prod.precioOferta ? String(Math.round(Number(prod.precioOferta))) : "",
@@ -137,6 +153,18 @@ export default function AdminProductosPage() {
         imagenPrincipal: img.imagenPrincipal,
         orden: img.orden,
       })) || [],
+      variantes:
+        prod.variantes?.map((v: any) => ({
+          nombre: v.nombre || "",
+          codigo: v.codigo || "",
+          precio: v.precio !== null && v.precio !== undefined ? String(Math.round(Number(v.precio))) : "",
+          precioOferta:
+            v.precioOferta !== null && v.precioOferta !== undefined
+              ? String(Math.round(Number(v.precioOferta)))
+              : "",
+          disponibilidad: v.disponibilidad || "DISPONIBLE",
+          imagenUrl: v.imagenUrl || "",
+        })) || [],
     });
     setModalOpen(true);
   };
@@ -197,14 +225,66 @@ export default function AdminProductosPage() {
     });
   };
 
+  const handleAddVariant = () => {
+    setFormData((prev) => ({
+      ...prev,
+      variantes: [
+        ...prev.variantes,
+        {
+          nombre: "",
+          codigo: "",
+          precio: "",
+          precioOferta: "",
+          disponibilidad: "DISPONIBLE",
+          imagenUrl: "",
+        },
+      ],
+    }));
+  };
+
+  const handleUpdateVariant = (idx: number, field: string, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      variantes: prev.variantes.map((v, i) => (i === idx ? { ...v, [field]: value } : v)),
+    }));
+  };
+
+  const handleRemoveVariant = (idx: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      variantes: prev.variantes.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const handleVariantImageUpload = async (
+    idx: number,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingVariantIdx(idx);
+    try {
+      const url = await api.uploadImage(file, "variantes");
+      handleUpdateVariant(idx, "imagenUrl", url);
+    } catch (error: any) {
+      alert(error.message || "Error al subir la imagen de la variante");
+    } finally {
+      setUploadingVariantIdx(null);
+      e.target.value = "";
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFeedback(null);
+    setModalError(null);
 
     const payload = {
       nombre: formData.nombre.trim(),
       ...(formData.codigo.trim() ? { codigo: formData.codigo.trim() } : {}),
       categoriaId: formData.categoriaId,
+      segundaCategoriaId: formData.segundaCategoriaId || null,
       descripcion: formData.descripcion.trim(),
       precio: Math.round(parseFloat(formData.precio)),
       precioOferta: formData.precioOferta ? Math.round(parseFloat(formData.precioOferta)) : null,
@@ -221,6 +301,17 @@ export default function AdminProductosPage() {
           ? Math.round(parseFloat(formData.segundoProductoPrecio))
           : null,
       imagenes: formData.imagenes,
+      variantes: formData.variantes
+        .filter((v) => v.nombre.trim() !== "")
+        .map((v, idx) => ({
+          nombre: v.nombre.trim(),
+          codigo: v.codigo.trim() || null,
+          precio: v.precio ? Math.round(parseFloat(v.precio)) : null,
+          precioOferta: v.precioOferta ? Math.round(parseFloat(v.precioOferta)) : null,
+          disponibilidad: v.disponibilidad || "DISPONIBLE",
+          imagenUrl: v.imagenUrl.trim() || null,
+          orden: idx,
+        })),
     };
 
     try {
@@ -240,7 +331,9 @@ export default function AdminProductosPage() {
       setModalOpen(false);
       fetchProductos();
     } catch (error: any) {
-      setFeedback({ type: "error", message: error.message || "Error al guardar el producto" });
+      const msg = error.message || "Error al guardar el producto";
+      setModalError(msg);
+      setFeedback({ type: "error", message: msg });
     }
   };
 
@@ -391,7 +484,17 @@ export default function AdminProductosPage() {
                       </td>
 
                       <td className="py-3 px-4 text-stone-600">
-                        {prod.categoria?.nombre || "—"}
+                        <span>{prod.categoria?.nombre || "—"}</span>
+                        {prod.segundaCategoria && (
+                          <span className="block text-[10px] text-pink-700 font-semibold">
+                            + {prod.segundaCategoria.nombre}
+                          </span>
+                        )}
+                        {prod.variantes && prod.variantes.length > 0 && (
+                          <span className="inline-block mt-0.5 text-[10px] bg-purple-50 text-purple-700 font-semibold px-1.5 py-0.5 rounded">
+                            {prod.variantes.length} variante(s)
+                          </span>
+                        )}
                       </td>
 
                       <td className="py-3 px-4">
@@ -487,6 +590,12 @@ export default function AdminProductosPage() {
 
               <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
                 <div className="p-6 overflow-y-auto flex-1 space-y-4">
+                {modalError && (
+                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs font-semibold text-rose-700 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{modalError}</span>
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Nombre */}
                   <div className="sm:col-span-2">
@@ -517,10 +626,10 @@ export default function AdminProductosPage() {
                     />
                   </div>
 
-                  {/* Categoría */}
+                  {/* Categoría Principal */}
                   <div>
                     <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      Categoría *
+                      Categoría Principal *
                     </label>
                     <select
                       required
@@ -534,6 +643,29 @@ export default function AdminProductosPage() {
                           {c.nombre}
                         </option>
                       ))}
+                    </select>
+                  </div>
+
+                  {/* Segunda Categoría (Opcional) */}
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                      Segunda Categoría (Opcional)
+                    </label>
+                    <select
+                      value={formData.segundaCategoriaId}
+                      onChange={(e) =>
+                        setFormData({ ...formData, segundaCategoriaId: e.target.value })
+                      }
+                      className="w-full px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:outline-none focus:border-pink-600"
+                    >
+                      <option value="">Ninguna</option>
+                      {categorias
+                        .filter((c) => c.id !== formData.categoriaId)
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.nombre}
+                          </option>
+                        ))}
                     </select>
                   </div>
 
@@ -785,6 +917,176 @@ export default function AdminProductosPage() {
                         </div>
                       ))}
                     </div>
+                  </div>
+
+                  {/* Variantes del Producto */}
+                  <div className="sm:col-span-2 space-y-3 pt-3 border-t border-stone-100">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <label className="block text-xs font-semibold text-stone-800">
+                          Variantes del Producto (Opcional)
+                        </label>
+                        <p className="text-[11px] text-stone-400">
+                          Agrega tonos, aromas o presentaciones con su propio nombre, código, precio e imagen.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleAddVariant}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 text-purple-800 border border-purple-200 rounded-xl text-xs font-semibold hover:bg-purple-100 transition-colors shrink-0"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Agregar Variante</span>
+                      </button>
+                    </div>
+
+                    {formData.variantes.length > 0 && (
+                      <div className="space-y-3">
+                        {formData.variantes.map((variant, vIdx) => (
+                          <div
+                            key={vIdx}
+                            className="p-4 bg-stone-50 border border-stone-200 rounded-2xl space-y-3 relative"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-purple-800">
+                                Variante #{vIdx + 1}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveVariant(vIdx)}
+                                className="text-stone-400 hover:text-rose-600 p-1 rounded-lg"
+                                title="Eliminar variante"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div>
+                                <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+                                  Nombre de la Variante *
+                                </label>
+                                <input
+                                  type="text"
+                                  required
+                                  value={variant.nombre}
+                                  onChange={(e) =>
+                                    handleUpdateVariant(vIdx, "nombre", e.target.value)
+                                  }
+                                  placeholder="Ej: Tono Satin Peach"
+                                  className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+                                  Código (Opcional)
+                                </label>
+                                <input
+                                  type="text"
+                                  value={variant.codigo}
+                                  onChange={(e) =>
+                                    handleUpdateVariant(vIdx, "codigo", e.target.value)
+                                  }
+                                  placeholder="Ej: 31751"
+                                  className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+                                  Precio (C$) (Opcional)
+                                </label>
+                                <input
+                                  type="number"
+                                  step="1"
+                                  min="0"
+                                  value={variant.precio}
+                                  onChange={(e) =>
+                                    handleUpdateVariant(vIdx, "precio", e.target.value)
+                                  }
+                                  placeholder="Hereda precio principal si se deja vacío"
+                                  className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+                                  Precio Oferta (C$) (Opcional)
+                                </label>
+                                <input
+                                  type="number"
+                                  step="1"
+                                  min="0"
+                                  value={variant.precioOferta}
+                                  onChange={(e) =>
+                                    handleUpdateVariant(vIdx, "precioOferta", e.target.value)
+                                  }
+                                  placeholder="Opcional"
+                                  className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+                                  Disponibilidad
+                                </label>
+                                <select
+                                  value={variant.disponibilidad}
+                                  onChange={(e) =>
+                                    handleUpdateVariant(vIdx, "disponibilidad", e.target.value)
+                                  }
+                                  className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                                >
+                                  <option value="DISPONIBLE">Disponible</option>
+                                  <option value="AGOTADO">Agotado</option>
+                                  <option value="SOBRE_PEDIDO">Sobre Pedido</option>
+                                </select>
+                              </div>
+
+                              <div>
+                                <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+                                  Imagen de la Variante
+                                </label>
+                                <div className="flex items-center gap-2">
+                                  <input
+                                    type="url"
+                                    value={variant.imagenUrl}
+                                    onChange={(e) =>
+                                      handleUpdateVariant(vIdx, "imagenUrl", e.target.value)
+                                    }
+                                    placeholder="URL o sube imagen..."
+                                    className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs focus:outline-none"
+                                  />
+                                  <label className="px-2.5 py-2 bg-rose-50 hover:bg-rose-100 text-pink-700 border border-pink-200 rounded-xl text-[11px] font-semibold cursor-pointer shrink-0">
+                                    <span>
+                                      {uploadingVariantIdx === vIdx ? "..." : "Subir"}
+                                    </span>
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      onChange={(e) => handleVariantImageUpload(vIdx, e)}
+                                      disabled={uploadingVariantIdx === vIdx}
+                                      className="hidden"
+                                    />
+                                  </label>
+                                </div>
+                                {variant.imagenUrl && (
+                                  <div className="mt-2 relative w-14 h-14 rounded-lg overflow-hidden border border-stone-200 bg-white">
+                                    <Image
+                                      src={variant.imagenUrl}
+                                      alt={variant.nombre || "Variante"}
+                                      fill
+                                      className="object-contain p-1"
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
                 </div>
