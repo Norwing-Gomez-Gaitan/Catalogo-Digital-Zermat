@@ -180,27 +180,31 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 items-start">
             {categorias.map((cat: any) => (
               <Link
                 key={cat.id}
                 href={`/catalogo?categoria=${cat.slug}`}
-                className="group relative rounded-2xl overflow-hidden aspect-[4/5] bg-stone-100 shadow-sm hover:shadow-xl transition-all duration-300"
+                className="group rounded-2xl overflow-hidden bg-white border border-rose-100/70 shadow-sm hover:shadow-xl hover:border-pink-300 transition-all duration-300 flex flex-col"
               >
-                <Image
-                  src={
-                    cat.imagen ||
-                    "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80"
-                  }
-                  alt={cat.nombre}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-4 text-white">
-                  <h3 className="font-serif text-lg sm:text-xl font-bold group-hover:text-pink-300 transition-colors">
+                <div className="relative w-full aspect-square bg-white p-3 border-b border-rose-50 overflow-hidden">
+                  <div className="relative w-full h-full">
+                    <Image
+                      src={
+                        cat.imagen ||
+                        "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80"
+                      }
+                      alt={cat.nombre}
+                      fill
+                      className="object-contain object-center group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                </div>
+                <div className="p-4 bg-white">
+                  <h3 className="font-serif text-base sm:text-lg font-bold text-gray-900 group-hover:text-pink-700 transition-colors">
                     {cat.nombre}
                   </h3>
-                  <p className="text-xs text-stone-300 line-clamp-1 mt-0.5">
+                  <p className="text-xs text-stone-500 line-clamp-2 mt-1">
                     {cat.descripcion || "Ver productos"}
                   </p>
                 </div>

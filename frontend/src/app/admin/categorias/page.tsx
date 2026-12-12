@@ -195,15 +195,12 @@ export default function AdminCategoriasPage() {
               className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
             >
               <div>
-                <div className="relative aspect-[16/9] bg-stone-100 overflow-hidden">
-                  <Image
-                    src={cat.imagen || "/images/logo-zermat.png"}
-                    alt={cat.nombre}
-                    fill
-                    className="object-cover"
-                  />
+                <div className="px-4 pt-3 pb-2 flex items-center justify-between border-b border-stone-100 bg-white">
+                  <span className="text-[11px] font-mono text-stone-400">
+                    Orden: #{cat.orden}
+                  </span>
                   <span
-                    className={`absolute top-3 right-3 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm ${
+                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
                       cat.activo
                         ? "bg-emerald-500 text-white"
                         : "bg-stone-800 text-stone-200"
@@ -213,13 +210,19 @@ export default function AdminCategoriasPage() {
                   </span>
                 </div>
 
-                <div className="p-5 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-serif text-lg font-bold text-gray-900">{cat.nombre}</h3>
-                    <span className="text-[11px] font-mono text-stone-400">
-                      Orden: #{cat.orden}
-                    </span>
+                <div className="relative aspect-[16/10] bg-white p-3 border-b border-stone-100 overflow-hidden">
+                  <div className="relative w-full h-full">
+                    <Image
+                      src={cat.imagen || "/images/logo-zermat.png"}
+                      alt={cat.nombre}
+                      fill
+                      className="object-contain object-center"
+                    />
                   </div>
+                </div>
+
+                <div className="p-5 space-y-2">
+                  <h3 className="font-serif text-lg font-bold text-gray-900">{cat.nombre}</h3>
                   <p className="text-xs text-stone-500 line-clamp-2">
                     {cat.descripcion || "Sin descripción"}
                   </p>
@@ -255,7 +258,7 @@ export default function AdminCategoriasPage() {
         {/* Modal Create / Edit Category */}
         {modalOpen && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl">
+            <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-stone-100 pb-3">
                 <h3 className="font-serif text-xl font-bold text-gray-900">
                   {editingCategory ? "Editar Categoría" : "Nueva Categoría"}

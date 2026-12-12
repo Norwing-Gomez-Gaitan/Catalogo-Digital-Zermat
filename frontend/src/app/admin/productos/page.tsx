@@ -470,21 +470,23 @@ export default function AdminProductosPage() {
 
         {/* Modal Create / Edit Product */}
         {modalOpen && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-            <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl my-8">
-              <div className="flex items-center justify-between border-b border-stone-100 pb-4">
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+              <div className="flex items-center justify-between border-b border-stone-100 px-6 py-4 shrink-0 bg-white">
                 <h3 className="font-serif text-xl font-bold text-gray-900">
                   {editingProduct ? "Editar Producto" : "Registrar Nuevo Producto"}
                 </h3>
                 <button
+                  type="button"
                   onClick={() => setModalOpen(false)}
-                  className="p-1 text-stone-400 hover:text-stone-600 rounded-lg"
+                  className="p-1.5 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-lg"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+                <div className="p-6 overflow-y-auto flex-1 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Nombre */}
                   <div className="sm:col-span-2">
@@ -785,13 +787,14 @@ export default function AdminProductosPage() {
                     </div>
                   </div>
                 </div>
+                </div>
 
                 {/* Modal Footer */}
-                <div className="pt-4 border-t border-stone-100 flex items-center justify-end gap-3">
+                <div className="px-6 py-4 border-t border-stone-100 bg-stone-50/70 flex items-center justify-end gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="px-4 py-2.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+                    className="px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-600 hover:bg-stone-50"
                   >
                     Cancelar
                   </button>
