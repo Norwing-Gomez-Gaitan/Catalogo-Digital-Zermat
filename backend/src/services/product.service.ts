@@ -29,22 +29,47 @@ export class ProductService {
       },
     };
 
+    const andConditions: Prisma.ProductoWhereInput[] = [];
+
     if (filters.search) {
       const searchTerms = filters.search.trim();
-      where.OR = [
-        { nombre: { contains: searchTerms, mode: "insensitive" } },
-        { codigo: { contains: searchTerms, mode: "insensitive" } },
-        { descripcion: { contains: searchTerms, mode: "insensitive" } },
-      ];
+      andConditions.push({
+        OR: [
+          { nombre: { contains: searchTerms, mode: "insensitive" } },
+          { codigo: { contains: searchTerms, mode: "insensitive" } },
+          { descripcion: { contains: searchTerms, mode: "insensitive" } },
+          {
+            variantes: {
+              some: {
+                OR: [
+                  { nombre: { contains: searchTerms, mode: "insensitive" } },
+                  { codigo: { contains: searchTerms, mode: "insensitive" } },
+                ],
+              },
+            },
+          },
+        ],
+      });
     }
 
     if (filters.categoriaId) {
-      where.categoriaId = filters.categoriaId;
+      andConditions.push({
+        OR: [
+          { categoriaId: filters.categoriaId },
+          { segundaCategoriaId: filters.categoriaId },
+        ],
+      });
     } else if (filters.categoriaSlug) {
-      where.categoria = {
-        slug: filters.categoriaSlug,
-        activo: true,
-      };
+      andConditions.push({
+        OR: [
+          { categoria: { slug: filters.categoriaSlug, activo: true } },
+          { segundaCategoria: { slug: filters.categoriaSlug, activo: true } },
+        ],
+      });
+    }
+
+    if (andConditions.length > 0) {
+      where.AND = andConditions;
     }
 
     if (typeof filters.destacado === "boolean") {
@@ -73,8 +98,14 @@ export class ProductService {
           categoria: {
             select: { id: true, nombre: true, slug: true },
           },
+          segundaCategoria: {
+            select: { id: true, nombre: true, slug: true },
+          },
           imagenes: {
             orderBy: [{ imagenPrincipal: "desc" }, { orden: "asc" }],
+          },
+          variantes: {
+            orderBy: { orden: "asc" },
           },
         },
         orderBy,
@@ -106,8 +137,14 @@ export class ProductService {
         categoria: {
           select: { id: true, nombre: true, slug: true },
         },
+        segundaCategoria: {
+          select: { id: true, nombre: true, slug: true },
+        },
         imagenes: {
           orderBy: [{ imagenPrincipal: "desc" }, { orden: "asc" }],
+        },
+        variantes: {
+          orderBy: { orden: "asc" },
         },
       },
       orderBy: { updatedAt: "desc" },
@@ -120,8 +157,12 @@ export class ProductService {
       where: { slug },
       include: {
         categoria: true,
+        segundaCategoria: true,
         imagenes: {
           orderBy: [{ imagenPrincipal: "desc" }, { orden: "asc" }],
+        },
+        variantes: {
+          orderBy: { orden: "asc" },
         },
         promociones: {
           where: { activo: true },
@@ -142,8 +183,12 @@ export class ProductService {
       },
       include: {
         categoria: { select: { id: true, nombre: true, slug: true } },
+        segundaCategoria: { select: { id: true, nombre: true, slug: true } },
         imagenes: {
           orderBy: [{ imagenPrincipal: "desc" }, { orden: "asc" }],
+        },
+        variantes: {
+          orderBy: { orden: "asc" },
         },
       },
       take: 4,
@@ -179,7 +224,19 @@ export class ProductService {
       ];
     }
 
-    if (params.categoriaId) where.categoriaId = params.categoriaId;
+    if (params.categoriaId) {
+      where.OR = [
+        ...(where.OR || []),
+      ];
+      where.AND = [
+        {
+          OR: [
+            { categoriaId: params.categoriaId },
+            { segundaCategoriaId: params.categoriaId },
+          ],
+        },
+      ];
+    }
     if (typeof params.publicado === "boolean") where.publicado = params.publicado;
     if (typeof params.destacado === "boolean") where.destacado = params.destacado;
     if (params.disponibilidad) where.disponibilidad = params.disponibilidad;
@@ -191,8 +248,14 @@ export class ProductService {
           categoria: {
             select: { id: true, nombre: true, slug: true },
           },
+          segundaCategoria: {
+            select: { id: true, nombre: true, slug: true },
+          },
           imagenes: {
             orderBy: [{ imagenPrincipal: "desc" }, { orden: "asc" }],
+          },
+          variantes: {
+            orderBy: { orden: "asc" },
           },
           _count: {
             select: { promociones: true },
@@ -221,8 +284,12 @@ export class ProductService {
       where: { id },
       include: {
         categoria: true,
+        segundaCategoria: true,
         imagenes: {
           orderBy: [{ imagenPrincipal: "desc" }, { orden: "asc" }],
+        },
+        variantes: {
+          orderBy: { orden: "asc" },
         },
         promociones: true,
       },
@@ -237,6 +304,7 @@ export class ProductService {
 
   static async create(data: {
     categoriaId: string;
+    segundaCategoriaId?: string | null;
     nombre: string;
     slug?: string;
     codigo?: string | null;
@@ -251,6 +319,15 @@ export class ProductService {
     publicado?: boolean;
     disponibilidad?: Disponibilidad;
     imagenes?: { url: string; orden?: number; imagenPrincipal?: boolean }[];
+    variantes?: {
+      nombre: string;
+      codigo?: string | null;
+      precio?: number | null;
+      precioOferta?: number | null;
+      disponibilidad?: Disponibilidad;
+      imagenUrl?: string | null;
+      orden?: number;
+    }[];
   }) {
     let codigoFinal = data.codigo?.trim();
     if (codigoFinal) {
@@ -274,6 +351,7 @@ export class ProductService {
     return prisma.producto.create({
       data: {
         categoriaId: data.categoriaId,
+        segundaCategoriaId: data.segundaCategoriaId || null,
         nombre: data.nombre.trim(),
         slug,
         codigo: codigoFinal,
@@ -296,10 +374,27 @@ export class ProductService {
               })),
             }
           : undefined,
+        variantes: data.variantes && data.variantes.length > 0
+          ? {
+              create: data.variantes.map((v, idx) => ({
+                nombre: v.nombre.trim(),
+                codigo: v.codigo?.trim() || null,
+                precio: v.precio ?? null,
+                precioOferta: v.precioOferta ?? null,
+                disponibilidad: v.disponibilidad || "DISPONIBLE",
+                imagenUrl: v.imagenUrl?.trim() || null,
+                orden: v.orden ?? idx,
+              })),
+            }
+          : undefined,
       },
       include: {
         categoria: true,
+        segundaCategoria: true,
         imagenes: true,
+        variantes: {
+          orderBy: { orden: "asc" },
+        },
       },
     });
   }
@@ -308,6 +403,7 @@ export class ProductService {
     id: string,
     data: {
       categoriaId?: string;
+      segundaCategoriaId?: string | null;
       nombre?: string;
       slug?: string;
       codigo?: string;
@@ -322,6 +418,16 @@ export class ProductService {
       publicado?: boolean;
       disponibilidad?: Disponibilidad;
       imagenes?: { id?: string; url: string; orden?: number; imagenPrincipal?: boolean }[];
+      variantes?: {
+        id?: string;
+        nombre: string;
+        codigo?: string | null;
+        precio?: number | null;
+        precioOferta?: number | null;
+        disponibilidad?: Disponibilidad;
+        imagenUrl?: string | null;
+        orden?: number;
+      }[];
     }
   ) {
     const producto = await prisma.producto.findUnique({
@@ -335,6 +441,7 @@ export class ProductService {
 
     const updateData: any = {};
     if (data.categoriaId) updateData.categoriaId = data.categoriaId;
+    if (data.segundaCategoriaId !== undefined) updateData.segundaCategoriaId = data.segundaCategoriaId || null;
     if (data.nombre) updateData.nombre = data.nombre.trim();
     if (data.descripcion) updateData.descripcion = data.descripcion.trim();
     if (data.precio !== undefined) updateData.precio = data.precio;
@@ -391,13 +498,36 @@ export class ProductService {
       });
     }
 
+    // Si se enviaron variantes para actualizar
+    if (data.variantes !== undefined) {
+      await prisma.productoVariante.deleteMany({ where: { productoId: id } });
+      if (data.variantes.length > 0) {
+        await prisma.productoVariante.createMany({
+          data: data.variantes.map((v, idx) => ({
+            productoId: id,
+            nombre: v.nombre.trim(),
+            codigo: v.codigo?.trim() || null,
+            precio: v.precio ?? null,
+            precioOferta: v.precioOferta ?? null,
+            disponibilidad: v.disponibilidad || "DISPONIBLE",
+            imagenUrl: v.imagenUrl?.trim() || null,
+            orden: v.orden ?? idx,
+          })),
+        });
+      }
+    }
+
     return prisma.producto.update({
       where: { id },
       data: updateData,
       include: {
         categoria: true,
+        segundaCategoria: true,
         imagenes: {
           orderBy: [{ imagenPrincipal: "desc" }, { orden: "asc" }],
+        },
+        variantes: {
+          orderBy: { orden: "asc" },
         },
       },
     });

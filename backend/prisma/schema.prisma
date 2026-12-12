@@ -39,18 +39,20 @@ model Categoria {
   descripcion String?
   imagen      String?
   orden       Int        @default(0)
-  activo      Boolean    @default(true)
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  productos   Producto[]
+  activo               Boolean    @default(true)
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+  productos            Producto[] @relation("ProductoCategoriaPrincipal")
+  productosSecundarios Producto[] @relation("ProductoSegundaCategoria")
 
   @@map("categorias")
 }
 
 model Producto {
-  id             String          @id @default(uuid())
-  categoriaId    String
-  nombre         String
+  id                       String          @id @default(uuid())
+  categoriaId              String
+  segundaCategoriaId       String?
+  nombre                   String
   slug           String          @unique
   codigo         String          @unique
   descripcion    String          @db.Text
@@ -66,13 +68,35 @@ model Producto {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
-  categoria      Categoria       @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
-  imagenes       ProductoImagen[]
-  promociones    Promocion[]
+  categoria                Categoria          @relation("ProductoCategoriaPrincipal", fields: [categoriaId], references: [id], onDelete: Restrict)
+  segundaCategoria         Categoria?         @relation("ProductoSegundaCategoria", fields: [segundaCategoriaId], references: [id], onDelete: SetNull)
+  imagenes                 ProductoImagen[]
+  variantes                ProductoVariante[]
+  promociones              Promocion[]
 
   @@index([categoriaId])
+  @@index([segundaCategoriaId])
   @@index([publicado, destacado])
   @@map("productos")
+}
+
+model ProductoVariante {
+  id             String         @id @default(uuid())
+  productoId     String
+  nombre         String
+  codigo         String?
+  precio         Decimal?       @db.Decimal(10, 2)
+  precioOferta   Decimal?       @db.Decimal(10, 2)
+  disponibilidad Disponibilidad @default(DISPONIBLE)
+  imagenUrl      String?
+  orden          Int            @default(0)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  producto       Producto       @relation(fields: [productoId], references: [id], onDelete: Cascade)
+
+  @@index([productoId])
+  @@map("producto_variantes")
 }
 
 model ProductoImagen {

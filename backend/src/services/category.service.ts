@@ -124,7 +124,7 @@ export class CategoryService {
       where: { id },
       include: {
         _count: {
-          select: { productos: true },
+          select: { productos: true, productosSecundarios: true },
         },
       },
     });
@@ -133,9 +133,10 @@ export class CategoryService {
       throw new AppError("Categoría no encontrada", 404);
     }
 
-    if (categoria._count.productos > 0) {
+    const totalAsociados = categoria._count.productos + categoria._count.productosSecundarios;
+    if (totalAsociados > 0) {
       throw new AppError(
-        `No es posible eliminar la categoría "${categoria.nombre}" porque contiene ${categoria._count.productos} producto(s) asociado(s). Reasigne o elimine primero los productos.`,
+        `No es posible eliminar la categoría "${categoria.nombre}" porque contiene ${totalAsociados} producto(s) asociado(s). Reasigne o elimine primero los productos.`,
         400
       );
     }

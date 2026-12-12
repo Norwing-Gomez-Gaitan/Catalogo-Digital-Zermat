@@ -36,8 +36,20 @@ export const categoriaSchema = z.object({
 export const categoriaUpdateSchema = categoriaSchema.partial();
 
 // Productos
+export const varianteSchema = z.object({
+  id: z.string().optional(),
+  nombre: z.string().min(1, "El nombre de la variante es obligatorio"),
+  codigo: z.string().trim().optional().nullable(),
+  precio: z.coerce.number().positive("El precio de la variante debe ser positivo").optional().nullable(),
+  precioOferta: z.coerce.number().positive("El precio de oferta debe ser positivo").optional().nullable(),
+  disponibilidad: z.enum(["DISPONIBLE", "AGOTADO", "SOBRE_PEDIDO"]).optional().default("DISPONIBLE"),
+  imagenUrl: z.string().trim().optional().nullable(),
+  orden: z.number().int().optional().default(0),
+});
+
 export const productoSchema = z.object({
   categoriaId: z.string().uuid("ID de categoría inválido"),
+  segundaCategoriaId: z.string().uuid("ID de segunda categoría inválido").optional().nullable(),
   nombre: z.string().min(2, "El nombre del producto es obligatorio"),
   slug: z.string().optional(),
   codigo: z.string().trim().optional().nullable(),
@@ -58,6 +70,7 @@ export const productoSchema = z.object({
       imagenPrincipal: z.boolean().default(false),
     })
   ).optional(),
+  variantes: z.array(varianteSchema).optional(),
 });
 
 export const productoUpdateSchema = productoSchema.partial();
