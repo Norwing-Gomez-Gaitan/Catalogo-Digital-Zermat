@@ -306,6 +306,7 @@ export class ProductService {
     categoriaId: string;
     segundaCategoriaId?: string | null;
     nombre: string;
+    subnombre?: string | null;
     slug?: string;
     codigo?: string | null;
     descripcion: string;
@@ -322,6 +323,7 @@ export class ProductService {
     variantes?: {
       nombre: string;
       codigo?: string | null;
+      descripcion?: string | null;
       precio?: number | null;
       precioOferta?: number | null;
       disponibilidad?: Disponibilidad;
@@ -353,6 +355,7 @@ export class ProductService {
         categoriaId: data.categoriaId,
         segundaCategoriaId: data.segundaCategoriaId || null,
         nombre: data.nombre.trim(),
+        subnombre: data.subnombre?.trim() || null,
         slug,
         codigo: codigoFinal,
         descripcion: data.descripcion.trim(),
@@ -379,6 +382,7 @@ export class ProductService {
               create: data.variantes.map((v, idx) => ({
                 nombre: v.nombre.trim(),
                 codigo: v.codigo?.trim() || null,
+                descripcion: v.descripcion?.trim() || null,
                 precio: v.precio ?? null,
                 precioOferta: v.precioOferta ?? null,
                 disponibilidad: v.disponibilidad || "DISPONIBLE",
@@ -405,6 +409,7 @@ export class ProductService {
       categoriaId?: string;
       segundaCategoriaId?: string | null;
       nombre?: string;
+      subnombre?: string | null;
       slug?: string;
       codigo?: string;
       descripcion?: string;
@@ -422,6 +427,7 @@ export class ProductService {
         id?: string;
         nombre: string;
         codigo?: string | null;
+        descripcion?: string | null;
         precio?: number | null;
         precioOferta?: number | null;
         disponibilidad?: Disponibilidad;
@@ -443,6 +449,7 @@ export class ProductService {
     if (data.categoriaId) updateData.categoriaId = data.categoriaId;
     if (data.segundaCategoriaId !== undefined) updateData.segundaCategoriaId = data.segundaCategoriaId || null;
     if (data.nombre) updateData.nombre = data.nombre.trim();
+    if (data.subnombre !== undefined) updateData.subnombre = data.subnombre?.trim() || null;
     if (data.descripcion) updateData.descripcion = data.descripcion.trim();
     if (data.precio !== undefined) updateData.precio = data.precio;
     if (data.precioOferta !== undefined) updateData.precioOferta = data.precioOferta;
@@ -507,6 +514,7 @@ export class ProductService {
             productoId: id,
             nombre: v.nombre.trim(),
             codigo: v.codigo?.trim() || null,
+            descripcion: v.descripcion?.trim() || null,
             precio: v.precio ?? null,
             precioOferta: v.precioOferta ?? null,
             disponibilidad: v.disponibilidad || "DISPONIBLE",

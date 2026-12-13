@@ -53,6 +53,7 @@ model Producto {
   categoriaId              String
   segundaCategoriaId       String?
   nombre                   String
+  subnombre                String?
   slug           String          @unique
   codigo         String          @unique
   descripcion    String          @db.Text
@@ -85,6 +86,7 @@ model ProductoVariante {
   productoId     String
   nombre         String
   codigo         String?
+  descripcion    String?        @db.Text
   precio         Decimal?       @db.Decimal(10, 2)
   precioOferta   Decimal?       @db.Decimal(10, 2)
   disponibilidad Disponibilidad @default(DISPONIBLE)

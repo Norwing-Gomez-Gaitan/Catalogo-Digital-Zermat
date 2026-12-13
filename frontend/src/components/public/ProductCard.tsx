@@ -11,6 +11,7 @@ interface ProductCardProps {
   producto: {
     id: string;
     nombre: string;
+    subnombre?: string | null;
     slug: string;
     codigo: string;
     descripcion: string;
@@ -37,6 +38,7 @@ interface ProductCardProps {
       id: string;
       nombre: string;
       codigo?: string | null;
+      descripcion?: string | null;
       precio?: number | string | null;
       precioOferta?: number | string | null;
       disponibilidad: "DISPONIBLE" | "AGOTADO" | "SOBRE_PEDIDO";
@@ -80,7 +82,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const currentPrice = isOferta ? activePrecioOferta : activePrecio;
   const activeCodigo = activeVariant?.codigo || producto.codigo;
   const activeDisponibilidad = activeVariant?.disponibilidad || producto.disponibilidad;
-  const activeNombre = activeVariant ? `${producto.nombre} (${activeVariant.nombre})` : producto.nombre;
+  const activeDescripcion = activeVariant?.descripcion?.trim() || producto.descripcion;
+  const activeNombre = activeVariant
+    ? `${producto.nombre} (${activeVariant.nombre})`
+    : producto.subnombre
+    ? `${producto.nombre} (${producto.subnombre})`
+    : producto.nombre;
 
   const hasSecondUnit = Boolean(
     producto.descuentoSegundaUnidad &&
@@ -198,7 +205,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           {/* Short Description */}
           <p className="text-xs text-gray-400 line-clamp-2 mt-1 min-h-[2rem]">
-            {producto.descripcion}
+            {activeDescripcion}
           </p>
 
           {/* Pricing */}
@@ -235,7 +242,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                       : "bg-stone-50 text-stone-700 border-stone-200 hover:border-pink-400"
                   }`}
                 >
-                  Principal
+                  {producto.subnombre || "Principal"}
                 </button>
                 {producto.variantes.map((v, idx) => (
                   <button

@@ -36,6 +36,7 @@ export default function AdminProductosPage() {
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
   const [formData, setFormData] = useState({
     nombre: "",
+    subnombre: "",
     codigo: "",
     categoriaId: "",
     segundaCategoriaId: "",
@@ -52,6 +53,7 @@ export default function AdminProductosPage() {
     variantes: [] as {
       nombre: string;
       codigo: string;
+      descripcion: string;
       precio: string;
       precioOferta: string;
       disponibilidad: string;
@@ -109,6 +111,7 @@ export default function AdminProductosPage() {
     setModalError(null);
     setFormData({
       nombre: "",
+      subnombre: "",
       codigo: "",
       categoriaId: categorias[0]?.id || "",
       segundaCategoriaId: "",
@@ -132,6 +135,7 @@ export default function AdminProductosPage() {
     setModalError(null);
     setFormData({
       nombre: prod.nombre,
+      subnombre: prod.subnombre || "",
       codigo: prod.codigo || "",
       categoriaId: prod.categoriaId,
       segundaCategoriaId: prod.segundaCategoriaId || "",
@@ -157,6 +161,7 @@ export default function AdminProductosPage() {
         prod.variantes?.map((v: any) => ({
           nombre: v.nombre || "",
           codigo: v.codigo || "",
+          descripcion: v.descripcion || "",
           precio: v.precio !== null && v.precio !== undefined ? String(Math.round(Number(v.precio))) : "",
           precioOferta:
             v.precioOferta !== null && v.precioOferta !== undefined
@@ -233,6 +238,7 @@ export default function AdminProductosPage() {
         {
           nombre: "",
           codigo: "",
+          descripcion: "",
           precio: "",
           precioOferta: "",
           disponibilidad: "DISPONIBLE",
@@ -282,6 +288,7 @@ export default function AdminProductosPage() {
 
     const payload = {
       nombre: formData.nombre.trim(),
+      subnombre: formData.subnombre.trim() || null,
       ...(formData.codigo.trim() ? { codigo: formData.codigo.trim() } : {}),
       categoriaId: formData.categoriaId,
       segundaCategoriaId: formData.segundaCategoriaId || null,
@@ -306,6 +313,7 @@ export default function AdminProductosPage() {
         .map((v, idx) => ({
           nombre: v.nombre.trim(),
           codigo: v.codigo.trim() || null,
+          descripcion: v.descripcion.trim() || null,
           precio: v.precio ? Math.round(parseFloat(v.precio)) : null,
           precioOferta: v.precioOferta ? Math.round(parseFloat(v.precioOferta)) : null,
           disponibilidad: v.disponibilidad || "DISPONIBLE",
@@ -942,6 +950,20 @@ export default function AdminProductosPage() {
 
                     {formData.variantes.length > 0 && (
                       <div className="space-y-3">
+                        <div className="p-3.5 bg-pink-50/70 border border-pink-200 rounded-2xl">
+                          <label className="block text-[11px] font-bold text-pink-900 mb-1">
+                            Subnombre / Subtítulo del Producto Principal (Opcional)
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.subnombre}
+                            onChange={(e) =>
+                              setFormData({ ...formData, subnombre: e.target.value })
+                            }
+                            placeholder="Ej: Musa (se mostrará en lugar de 'Original' en las variantes)"
+                            className="w-full px-3 py-2 bg-white border border-pink-200 rounded-xl text-xs focus:outline-none focus:border-pink-600"
+                          />
+                        </div>
                         {formData.variantes.map((variant, vIdx) => (
                           <div
                             key={vIdx}
@@ -1081,6 +1103,21 @@ export default function AdminProductosPage() {
                                     />
                                   </div>
                                 )}
+                              </div>
+
+                              <div className="sm:col-span-2">
+                                <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+                                  Descripción de la Variante (Opcional)
+                                </label>
+                                <textarea
+                                  rows={2}
+                                  value={variant.descripcion}
+                                  onChange={(e) =>
+                                    handleUpdateVariant(vIdx, "descripcion", e.target.value)
+                                  }
+                                  placeholder="Si se deja vacío, mostrará la descripción del producto principal..."
+                                  className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                                />
                               </div>
                             </div>
                           </div>

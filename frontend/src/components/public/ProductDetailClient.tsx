@@ -49,7 +49,12 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
   const currentPrice = isOferta ? activePrecioOferta : activePrecio;
   const activeCodigo = activeVariant?.codigo || producto.codigo;
   const activeDisponibilidad = activeVariant?.disponibilidad || producto.disponibilidad;
-  const activeNombre = activeVariant ? `${producto.nombre} (${activeVariant.nombre})` : producto.nombre;
+  const activeDescripcion = activeVariant?.descripcion?.trim() || producto.descripcion;
+  const activeNombre = activeVariant
+    ? `${producto.nombre} (${activeVariant.nombre})`
+    : producto.subnombre
+    ? `${producto.nombre} (${producto.subnombre})`
+    : producto.nombre;
 
   const whatsappNumber = config?.whatsapp || DEFAULT_WHATSAPP;
   const whatsappUrl = buildWhatsAppProductUrl(
@@ -210,7 +215,7 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
                         <Image src={initialMain} alt={producto.nombre} fill className="object-contain" />
                       </span>
                     )}
-                    <span>Original</span>
+                    <span>{producto.subnombre || "Original"}</span>
                   </button>
                   {producto.variantes.map((v: any, idx: number) => (
                     <button
@@ -302,7 +307,7 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
                 Descripción del Producto
               </h3>
               <p className="text-stone-600 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-                {producto.descripcion}
+                {activeDescripcion}
               </p>
             </div>
           </div>
