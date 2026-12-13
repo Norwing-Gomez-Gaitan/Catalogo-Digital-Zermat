@@ -1,3 +1,5 @@
+import { formatPrice } from "./utils";
+
 export const DEFAULT_WHATSAPP = "50588959347";
 export const DEFAULT_DISPLAY_PHONE = "8895-9347";
 
@@ -46,10 +48,54 @@ export function buildWhatsAppProductUrl(
     nombre: string;
     codigo: string;
     precio?: number | string | null;
+    precioOferta?: number | string | null;
+    descuentoSegundaUnidad?: boolean;
+    segundoProductoDescuento?: number | string | null;
+    segundoProductoPrecio?: number | string | null;
   },
   customTemplate?: string
 ): string {
   const cleanPhone = normalizeWhatsAppNumber(phoneNumber);
+
+  const hasNormalPrice =
+    product.precio !== null && product.precio !== undefined && !isNaN(Number(product.precio));
+  const hasOfferPrice =
+    product.precioOferta !== null &&
+    product.precioOferta !== undefined &&
+    !isNaN(Number(product.precioOferta)) &&
+    Number(product.precioOferta) < Number(product.precio || 0);
+
+  const priceLines: string[] = [];
+  if (hasOfferPrice && hasNormalPrice) {
+    priceLines.push(`Precio normal: ${formatPrice(product.precio)}`);
+    priceLines.push(`Precio con descuento: ${formatPrice(product.precioOferta)}`);
+  } else if (hasNormalPrice) {
+    priceLines.push(`Precio: ${formatPrice(product.precio)}`);
+  }
+
+  if (
+    product.descuentoSegundaUnidad &&
+    hasNormalPrice &&
+    ((product.segundoProductoDescuento !== null && product.segundoProductoDescuento !== undefined) ||
+      (product.segundoProductoPrecio !== null && product.segundoProductoPrecio !== undefined))
+  ) {
+    const orig = Number(product.precio) || 0;
+    const secondPrice =
+      product.segundoProductoPrecio !== null && product.segundoProductoPrecio !== undefined
+        ? Number(product.segundoProductoPrecio)
+        : Math.round(orig * (1 - (Number(product.segundoProductoDescuento) || 0) / 100));
+    const pct =
+      product.segundoProductoDescuento !== null && product.segundoProductoDescuento !== undefined
+        ? Math.round(Number(product.segundoProductoDescuento))
+        : orig > 0
+        ? Math.round((1 - secondPrice / orig) * 100)
+        : 0;
+    priceLines.push(
+      `Promoción segunda unidad (${pct}% desc.): De ${formatPrice(orig)} a ${formatPrice(secondPrice)}`
+    );
+  }
+
+  const priceBlock = priceLines.join("\n");
 
   let message = "";
   if (customTemplate) {
@@ -58,8 +104,20 @@ export function buildWhatsAppProductUrl(
       .replace(/\[Código del producto\]/gi, product.codigo)
       .replace(/\{nombre\}/gi, product.nombre)
       .replace(/\{codigo\}/gi, product.codigo);
+
+    if (/\[Precio\]|\{precio\}/i.test(message)) {
+      message = message.replace(/\[Precio\]|\{precio\}/gi, priceBlock);
+    } else if (priceBlock) {
+      if (/(Código:[^\n]*)/i.test(message)) {
+        message = message.replace(/(Código:[^\n]*)/i, `$1\n${priceBlock}`);
+      } else {
+        message = `${message}\n\n${priceBlock}`;
+      }
+    }
   } else {
-    message = `Hola, estoy interesado en el siguiente producto de Promotora Zermat:\n\nProducto: ${product.nombre}\nCódigo: ${product.codigo}\n\n¿Podrían brindarme más información sobre su precio y disponibilidad?`;
+    message = `Hola, estoy interesado en el siguiente producto de Promotora Zermat:\n\nProducto: ${product.nombre}\nCódigo: ${product.codigo}${
+      priceBlock ? `\n${priceBlock}` : ""
+    }\n\n¿Podrían brindarme más información sobre su precio y disponibilidad?`;
   }
 
   const encodedMessage = encodeURIComponent(message);

@@ -57,7 +57,11 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
     {
       nombre: activeNombre,
       codigo: activeCodigo,
-      precio: currentPrice,
+      precio: activePrecio,
+      precioOferta: isOferta ? activePrecioOferta : null,
+      descuentoSegundaUnidad: producto.descuentoSegundaUnidad,
+      segundoProductoDescuento: producto.segundoProductoDescuento,
+      segundoProductoPrecio: producto.segundoProductoPrecio,
     },
     config?.mensajeWhatsApp
   );
@@ -115,9 +119,12 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
               {imagenes.map((img: any, idx: number) => (
                 <button
                   key={idx}
-                  onClick={() => setSelectedImage(img.url)}
+                  onClick={() => {
+                    setSelectedImage(img.url);
+                    setSelectedVariantIdx(null);
+                  }}
                   className={`relative w-20 h-20 rounded-xl overflow-hidden border-2 transition-all shrink-0 ${
-                    selectedImage === img.url
+                    selectedVariantIdx === null && selectedImage === img.url
                       ? "border-pink-600 scale-105 shadow-md"
                       : "border-stone-200 opacity-70 hover:opacity-100"
                   }`}
@@ -189,6 +196,22 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
                   Selecciona una variante:
                 </span>
                 <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVariantIdx(null)}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+                      selectedVariantIdx === null
+                        ? "bg-pink-700 text-white border-pink-700 shadow-sm"
+                        : "bg-white text-stone-800 border-stone-200 hover:border-pink-400"
+                    }`}
+                  >
+                    {initialMain && (
+                      <span className="relative w-5 h-5 rounded-md overflow-hidden bg-white shrink-0">
+                        <Image src={initialMain} alt={producto.nombre} fill className="object-contain" />
+                      </span>
+                    )}
+                    <span>Original</span>
+                  </button>
                   {producto.variantes.map((v: any, idx: number) => (
                     <button
                       key={v.id || idx}

@@ -106,7 +106,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     {
       nombre: activeNombre,
       codigo: activeCodigo,
-      precio: currentPrice,
+      precio: activePrecio,
+      precioOferta: isOferta ? activePrecioOferta : null,
+      descuentoSegundaUnidad: producto.descuentoSegundaUnidad,
+      segundoProductoDescuento: producto.segundoProductoDescuento,
+      segundoProductoPrecio: producto.segundoProductoPrecio,
     },
     customTemplate
   );
@@ -222,6 +226,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 Variantes:
               </span>
               <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedVariantIdx(null)}
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-colors ${
+                    selectedVariantIdx === null
+                      ? "bg-pink-700 text-white border-pink-700"
+                      : "bg-stone-50 text-stone-700 border-stone-200 hover:border-pink-400"
+                  }`}
+                >
+                  Principal
+                </button>
                 {producto.variantes.map((v, idx) => (
                   <button
                     key={v.id || idx}
